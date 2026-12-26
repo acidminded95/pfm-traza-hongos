@@ -237,7 +237,7 @@ async function main() {
   await move(DISTRIB, RESTAURANTE, sazonador, 40);
   await move(DISTRIB, RESTAURANTE, capsReishi, 20, "pending");
   await send(c(DISTRIB).ft.updateBatchStatus(bandejas, 5)); // Delivered
-  await event(RESTAURANTE, bandejas, "recepcion", GEO.restaurante, { notes: "Recibidas 30 bandejas a 4 °C" }).catch(() => undefined);
+  // el restaurante (Consumer) no es actor del TFM 1: su recepción queda en la transferencia aceptada
 
   // 9. Un certificado revocado (para enseñar el estado) y un intento bloqueado por la alerta
   const revoked = Number(await c(ADMIN).ft.nextCertificateId());
