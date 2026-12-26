@@ -1,0 +1,18 @@
+# Foundry
+sc/cache/
+sc/out/
+sc/broadcast/
+sc/lib/
+# Node / Next.js
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+# Datos locales del backend
+backend/data/
+# Playwright
+web/test-results/
+web/playwright-report/
