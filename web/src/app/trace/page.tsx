@@ -12,7 +12,7 @@ export default function TraceIndex() {
       <p className="max-w-xl text-muted">Escribe el número de la etiqueta o escanea el QR del envase. No hace falta cartera.</p>
       <TraceSearch />
       <h2 className="text-2xl">Productos en la red</h2>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {(lots.data ?? []).map((l) => <TokenCard key={l.id} lot={l} />)}
       </div>
     </div>

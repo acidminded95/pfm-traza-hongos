@@ -8,6 +8,8 @@ import { api, type LotDetail, type Summary } from "@/lib/api";
 import { web3 } from "@/lib/web3";
 import { FileDrop } from "./FileDrop";
 import { TxStatus } from "./TxStatus";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 
 const STAGES = [
   ["inoculacion", "Inoculación"],
@@ -19,11 +21,11 @@ const STAGES = [
 ] as const;
 
 export const PLACES = [
-  { place: "Granja Micelio, Navafría (Segovia)", lat: 40.986, lng: -3.818 },
-  { place: "Laboratorio Esporas del Bierzo, Ponferrada", lat: 42.546, lng: -6.598 },
-  { place: "Sustratos del Moncayo, Tarazona", lat: 41.905, lng: -1.725 },
-  { place: "Almacén Bosque Vivo, Madrid", lat: 40.39, lng: -3.67 },
-  { place: "Laboratorio de Salud Pública, Valladolid", lat: 41.652, lng: -4.724 },
+  { place: "Granja Micelio, Cuajimoloyas, Oaxaca", lat: 17.117, lng: -96.449 },
+  { place: "Laboratorio Esporas del Cofre, Perote, Veracruz", lat: 19.562, lng: -97.247 },
+  { place: "Sustratos La Malinche, Huamantla, Tlaxcala", lat: 19.313, lng: -97.923 },
+  { place: "Almacén Bosque Vivo, Iztapalapa, CDMX", lat: 19.374, lng: -99.09 },
+  { place: "Laboratorio de Salud Pública, Puebla", lat: 19.043, lng: -98.198 },
 ];
 
 export function EvidenceForm({ lot }: { lot: LotDetail }) {
@@ -75,22 +77,22 @@ export function EvidenceForm({ lot }: { lot: LotDetail }) {
         ))}
       </div>
       {kind === "stage" ? (
-        <select className="input" value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Etapa">
+        <Select value={stage} onChange={(e) => setStage(e.target.value)} aria-label="Etapa">
           {STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
+        </Select>
       ) : (
         <input className="input" value={type} onChange={(e) => setType(e.target.value)} aria-label="Tipo de evento" />
       )}
-      <select className="input" value={place} onChange={(e) => setPlace(Number(e.target.value))} aria-label="Lugar">
+      <Select value={place} onChange={(e) => setPlace(Number(e.target.value))} aria-label="Lugar">
         {PLACES.map((p, i) => <option key={p.place} value={i}>{p.place}</option>)}
-      </select>
+      </Select>
       <textarea className="input" rows={2} placeholder="Notas (humedad corregida, lote de sustrato…)" value={notes} onChange={(e) => setNotes(e.target.value)} aria-label="Notas" />
       <FileDrop onUploaded={(f) => setPhotos((x) => [...x, f.cid])} accept="image/*" />
       {photos.length > 0 && <p className="text-xs text-muted">{photos.length} foto(s) lista(s)</p>}
       {kind === "stage" && (
         <div className="rounded-lg bg-raised p-3 text-sm">
           <div className="flex flex-wrap items-center gap-3">
-            <button className="btn-ghost" onClick={simulate} disabled={busy}>Leer sensores (simulados)</button>
+            <Button variant="ghost" onClick={simulate} disabled={busy}>Leer sensores (simulados)</Button>
             <label className="flex items-center gap-2 text-xs text-muted">
               <input type="checkbox" checked={anomaly} onChange={(e) => setAnomaly(e.target.checked)} /> con una anomalía
             </label>
@@ -106,9 +108,9 @@ export function EvidenceForm({ lot }: { lot: LotDetail }) {
           )}
         </div>
       )}
-      <button className="btn-primary" onClick={submit} disabled={tx.status === "signing" || tx.status === "mining"} data-testid="record-event">
+      <Button onClick={submit} disabled={tx.status === "signing" || tx.status === "mining"} data-testid="record-event">
         Registrar en la cadena
-      </button>
+      </Button>
       <TxStatus tx={tx} />
     </div>
   );
@@ -119,10 +121,10 @@ export function StatusForm({ lot }: { lot: LotDetail }) {
   const [s, setS] = useState(lot.status);
   return (
     <div className="flex flex-wrap gap-2">
-      <select className="input max-w-56" value={s} onChange={(e) => setS(Number(e.target.value))} aria-label="Estado del lote">
+      <Select className="max-w-56" value={s} onChange={(e) => setS(Number(e.target.value))} aria-label="Estado del lote">
         {BATCH_STATUS.map((l, i) => <option key={l} value={i}>{l}</option>)}
-      </select>
-      <button className="btn-ghost" onClick={() => void tx.run(() => web3.updateBatchStatus(BigInt(lot.id), s))}>Cambiar estado</button>
+      </Select>
+      <Button variant="ghost" onClick={() => void tx.run(() => web3.updateBatchStatus(BigInt(lot.id), s))}>Cambiar estado</Button>
       <TxStatus tx={tx} />
     </div>
   );
@@ -144,8 +146,7 @@ export function AuthorityPanel({ lot }: { lot: LotDetail }) {
           <span className="self-center text-sm text-muted">días de validez</span>
         </div>
         <FileDrop onUploaded={(f) => setDoc(f.sha256)} accept="application/pdf,image/*" />
-        <button
-          className="btn-primary"
+        <Button
           disabled={!type || !doc}
           onClick={async () => {
             const now = Math.floor(Date.now() / 1000);
@@ -154,18 +155,18 @@ export function AuthorityPanel({ lot }: { lot: LotDetail }) {
           }}
         >
           Certificar lote
-        </button>
+        </Button>
       </div>
       <div className="space-y-2">
         <h4 className="label">Alerta sanitaria</h4>
         {lot.recall.active ? (
-          <button className="btn-ghost" onClick={() => void tx.run(() => web3.liftRecall(BigInt(lot.id)))}>Levantar alerta</button>
+          <Button variant="ghost" onClick={() => void tx.run(() => web3.liftRecall(BigInt(lot.id)))}>Levantar alerta</Button>
         ) : (
           <>
             <input className="input" placeholder="Motivo (p. ej. contaminación por Trichoderma)" value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Motivo de la alerta" />
-            <button className="btn-danger" disabled={!reason} onClick={() => void tx.run(() => web3.recallToken(BigInt(lot.id), reason))} data-testid="recall">
+            <Button variant="danger" disabled={!reason} onClick={() => void tx.run(() => web3.recallToken(BigInt(lot.id), reason))} data-testid="recall">
               Emitir alerta (afecta a todos sus derivados)
-            </button>
+            </Button>
           </>
         )}
       </div>

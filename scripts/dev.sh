@@ -46,7 +46,7 @@ node scripts/sync-deployment.mjs "$CHAIN_ID" "$RPC_URL"
 rm -rf backend/data
 if [ "$SEED" = 1 ]; then (cd backend && node scripts/seed.ts); fi
 
-(cd backend && PORT=$PORT_API setsid nohup node src/server.ts > "$ROOT/.run/backend.log" 2>&1 < /dev/null &)
+(cd backend && PORT=$PORT_API setsid nohup node --env-file-if-exists=.env src/server.ts > "$ROOT/.run/backend.log" 2>&1 < /dev/null &)
 if [ -f web/package.json ]; then
   (cd web && NEXT_PUBLIC_API_URL="http://127.0.0.1:$PORT_API" setsid nohup npx next dev -p "$PORT_WEB" > "$ROOT/.run/web.log" 2>&1 < /dev/null &)
 fi

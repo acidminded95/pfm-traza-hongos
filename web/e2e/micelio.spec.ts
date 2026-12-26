@@ -54,7 +54,7 @@ test("1 · sin cartera se traza un producto hasta sus insumos", async () => {
   await page.getByRole("button", { name: "Trazar" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Cápsulas de Reishi");
   await expect(page.getByTestId("genealogy")).toContainText("Jeringas de esporas de Reishi");
-  await expect(page.getByTestId("genealogy")).toContainText("Sustrato de roble");
+  await expect(page.getByTestId("genealogy")).toContainText("Sustrato de encino");
   await expect(page.getByTestId("timeline")).toContainText("Fructificación");
   await expect(page.getByTestId("qr")).toBeVisible();
 });
@@ -84,10 +84,10 @@ test("3 · una cuenta nueva pide rol, el admin aprueba y se registra como actor"
 
   await as(NEW, "0x2361");
   await page.goto("/profile");
-  await page.getByLabel("Nombre").fill("Setas del Norte");
-  await page.getByLabel("Ubicación").fill("Vitoria");
+  await page.getByLabel("Nombre").fill("Hongos de la Niebla");
+  await page.getByLabel("Ubicación").fill("Xalapa, Veracruz");
   await page.getByTestId("register-actor").click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Setas del Norte");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hongos de la Niebla");
 });
 
 test("4 · el proveedor crea un insumo y lo envía a la granja", async () => {
@@ -105,12 +105,12 @@ test("5 · la granja acepta y crea un lote derivado que consume el insumo", asyn
   await as(FACTORY, "0x3C44");
   await answer("Esporas de Enoki", "Aceptar");
   await page.goto("/tokens/create");
-  await page.getByLabel("Nombre").fill("Enoki en bandeja");
+  await page.getByLabel("Nombre").fill("Enoki en charola");
   await page.getByLabel("Cantidad", { exact: true }).fill("30");
   await page.getByLabel(`Cantidad del lote ${input}`).fill("25");
   await page.getByTestId("create-submit").click();
   await page.waitForURL("**/tokens");
-  derived = await idOf("Enoki en bandeja");
+  derived = await idOf("Enoki en charola");
   await page.goto(`/tokens/${derived}`);
   await expect(page.getByTestId("genealogy")).toContainText("Esporas de Enoki");
   await page.goto(`/tokens/${input}/transfer`);
@@ -130,10 +130,10 @@ test("6 · la granja registra una etapa con sensores sellados", async () => {
 test("7 · distribuidor y cliente: aceptar y rechazar devuelve el saldo", async () => {
   await send(derived, RETAILER_ADDR, "20");
   await as(RETAILER, "0x90F7");
-  await answer("Enoki en bandeja", "Aceptar");
+  await answer("Enoki en charola", "Aceptar");
   await send(derived, CONSUMER_ADDR, "5");
   await as(CONSUMER, "0x15d3");
-  await answer("Enoki en bandeja", "Rechazar");
+  await answer("Enoki en charola", "Rechazar");
   await as(RETAILER, "0x90F7");
   await page.goto(`/tokens/${derived}/transfer`);
   await expect(page.getByTestId("balance")).toHaveText("20");
@@ -180,4 +180,29 @@ test("11 · el asistente responde sobre las alertas", async () => {
   await page.getByTestId("chat-toggle").click();
   await page.getByRole("button", { name: "¿Hay alertas sanitarias?" }).click();
   await expect(page.getByTestId("chat")).toContainText(/#5/);
+});
+
+test("12 · los permisos se respetan: rol equivocado y administración", async () => {
+  await page.getByTestId("chat-toggle").click();
+  await page.getByTestId("connect").click();
+  await as(FACTORY, "0x3C44");
+  await page.goto("/admin/users");
+  await expect(page.getByText("Solo el administrador puede ver esta página.")).toBeVisible();
+  await page.goto("/tokens/18/transfer");
+  await expect(page.getByTestId("balance")).not.toHaveText("0");
+  await page.getByLabel("Dirección del destinatario").fill(CONSUMER_ADDR); // la granja solo envía al distribuidor
+  await page.getByLabel("Cantidad", { exact: true }).fill("1");
+  await page.getByTestId("transfer-submit").click();
+  await expect(page.getByTestId("tx-status")).toContainText("no permite enviar a ese rol");
+});
+
+test("13 · en el celular ninguna página se sale por los lados", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/dashboard", "/tokens", "/tokens/create", "/tokens/15", "/transfers", "/profile", "/trace/15"]) {
+    await page.goto(path);
+    await expect(page.locator("h1").first()).toBeVisible();
+    await page.waitForTimeout(400);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect.soft(extra, path).toBeLessThanOrEqual(0);
+  }
 });

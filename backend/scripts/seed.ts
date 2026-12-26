@@ -69,12 +69,12 @@ ${caps}
 // ------------------------------------------------------------------ ayudantes de dominio
 
 const GEO = {
-  esporas: { place: "Laboratorio Esporas del Bierzo, Ponferrada", lat: 42.546, lng: -6.598 },
-  sustratos: { place: "Sustratos del Moncayo, Tarazona", lat: 41.905, lng: -1.725 },
-  granja: { place: "Granja Micelio, Navafría (Segovia)", lat: 40.986, lng: -3.818 },
-  distrib: { place: "Almacén Bosque Vivo, Madrid", lat: 40.39, lng: -3.67 },
-  restaurante: { place: "Restaurante La Seta Azul, Madrid", lat: 40.424, lng: -3.703 },
-  lab: { place: "Laboratorio de Salud Pública, Valladolid", lat: 41.652, lng: -4.724 },
+  esporas: { place: "Laboratorio Esporas del Cofre, Perote, Veracruz", lat: 19.562, lng: -97.247 },
+  sustratos: { place: "Sustratos La Malinche, Huamantla, Tlaxcala", lat: 19.313, lng: -97.923 },
+  granja: { place: "Granja Micelio, Cuajimoloyas, Oaxaca", lat: 17.117, lng: -96.449 },
+  distrib: { place: "Almacén Bosque Vivo, Iztapalapa, CDMX", lat: 19.374, lng: -99.09 },
+  restaurante: { place: "Restaurante La Seta Azul, Roma Norte, CDMX", lat: 19.418, lng: -99.162 },
+  lab: { place: "Laboratorio de Salud Pública, Puebla", lat: 19.043, lng: -98.198 },
 };
 type Place = (typeof GEO)[keyof typeof GEO];
 
@@ -127,8 +127,8 @@ async function main() {
 
   // 1. Altas: cada cuenta pide su rol, el admin aprueba y se registra como actor (TFM 1)
   const altas: [number, string, number, string, Place | null][] = [
-    [ESPORAS, "Producer", 1, "Esporas del Bierzo", GEO.esporas],
-    [SUSTRATOS, "Producer", 1, "Sustratos del Moncayo", GEO.sustratos],
+    [ESPORAS, "Producer", 1, "Esporas del Cofre", GEO.esporas],
+    [SUSTRATOS, "Producer", 1, "Sustratos La Malinche", GEO.sustratos],
     [GRANJA, "Factory", 2, "Granja Micelio", GEO.granja],
     [DISTRIB, "Retailer", 3, "Distribuciones Bosque Vivo", GEO.distrib],
     [RESTAURANTE, "Consumer", 0, "La Seta Azul", GEO.restaurante],
@@ -147,14 +147,14 @@ async function main() {
   const reishiSp = await create(ESPORAS, "Jeringas de esporas de Reishi", 50, { species: "Ganoderma lucidum", kind: "insumo", unit: "jeringas", strain: "GL-07", volume: "10 ml", photo: fotoEsporas });
   const melenaSp = await create(ESPORAS, "Jeringas de esporas de Melena de león", 50, { species: "Hericium erinaceus", kind: "insumo", unit: "jeringas", strain: "HE-12", volume: "10 ml", photo: fotoEsporas });
   const shiitakeSp = await create(ESPORAS, "Jeringas de esporas de Shiitake", 40, { species: "Lentinula edodes", kind: "insumo", unit: "jeringas", strain: "LE-03", volume: "10 ml" });
-  // el sustrato de roble entra por la ruta del TFM 1 (createBatch)
-  const roble = await nextToken();
-  await send(c(SUSTRATOS).ft.createBatch("Sustrato de roble y salvado (kg)", "Tarazona, Zaragoza", 2000));
+  // el sustrato de encino entra por la ruta del TFM 1 (createBatch)
+  const encino = await nextToken();
+  await send(c(SUSTRATOS).ft.createBatch("Sustrato de encino y salvado (kg)", "Huamantla, Tlaxcala", 2000));
   const paja = await create(SUSTRATOS, "Sustrato de paja de trigo pasteurizada", 800, { kind: "insumo", unit: "kg", humidity: "65 %", treatment: "pasteurizado 70 °C" });
-  const bolsas = await create(SUSTRATOS, "Bolsas de cultivo con filtro", 1000, { kind: "insumo", unit: "bolsas", size: "3 kg", filter: "0,2 µm" });
+  const bolsas = await create(SUSTRATOS, "Bolsas de cultivo con filtro", 1000, { kind: "insumo", unit: "bolsas", size: "3 kg", filter: "0.2 µm" });
   const kits = await create(SUSTRATOS, "Kit estéril: placas Petri y bisturís", 200, { kind: "insumo", unit: "kits", content: "10 placas, 2 bisturís, guantes" });
-  await event(SUSTRATOS, roble, "control:humedad-sustrato", GEO.sustratos, { notes: "Humedad 62 %, pH 6,1 antes de embolsar", ph: 6.1, humidity: 62 });
-  await send(c(SUSTRATOS).ft.updateBatchStatus(roble, 1)); // InTransit
+  await event(SUSTRATOS, encino, "control:humedad-sustrato", GEO.sustratos, { notes: "Humedad 62 %, pH 6.1 antes de embolsar", ph: 6.1, humidity: 62 });
+  await send(c(SUSTRATOS).ft.updateBatchStatus(encino, 1)); // InTransit
 
   await advance(2 * DAY);
 
@@ -162,23 +162,23 @@ async function main() {
   await move(ESPORAS, GRANJA, reishiSp, 20);
   await move(ESPORAS, GRANJA, melenaSp, 20);
   await move(ESPORAS, GRANJA, shiitakeSp, 10);
-  await move(SUSTRATOS, GRANJA, roble, 600);
+  await move(SUSTRATOS, GRANJA, encino, 600);
   await move(SUSTRATOS, GRANJA, paja, 300);
   await move(SUSTRATOS, GRANJA, bolsas, 500);
   await move(SUSTRATOS, GRANJA, kits, 40);
-  await move(SUSTRATOS, GRANJA, kits, 15, "reject"); // llegó con el precinto roto
+  await move(SUSTRATOS, GRANJA, kits, 15, "reject"); // llegó con el sello roto
   await move(ESPORAS, GRANJA, shiitakeSp, 10, "pending");
-  await send(c(GRANJA).ft.updateBatchStatus(roble, 2)); // Processing
+  await send(c(GRANJA).ft.updateBatchStatus(encino, 2)); // Processing
 
   // certificados de origen (Autoridad)
   const exp = (await now()) + 365 * DAY;
-  await send(c(LAB).ft.issueCertificate(roble, "Ecológico UE (ES-ECO-020)", "Laboratorio de Salud Pública", "0x" + "ab".repeat(32), exp));
+  await send(c(LAB).ft.issueCertificate(encino, "Producto orgánico (LPO)", "Laboratorio de Salud Pública", "0x" + "ab".repeat(32), exp));
   await send(c(LAB).ft.issueCertificate(reishiSp, "Pureza de cepa (PCR)", "Laboratorio de Salud Pública", "0x" + "cd".repeat(32), exp));
 
   // 4. Granja: inoculación con balance de masas (consume insumos)
   const fotoInoc = await photo("Inoculación en cabina", "Flujo laminar, bolsas recién inoculadas", "insumo", 3);
-  const bolsasReishi = await derive(GRANJA, "Bolsas inoculadas de Reishi", 120, { species: "Ganoderma lucidum", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[reishiSp, 6], [roble, 240], [bolsas, 120], [kits, 12]]);
-  const bolsasMelena = await derive(GRANJA, "Bolsas inoculadas de Melena de león", 120, { species: "Hericium erinaceus", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[melenaSp, 6], [roble, 240], [bolsas, 120], [kits, 12]]);
+  const bolsasReishi = await derive(GRANJA, "Bolsas inoculadas de Reishi", 120, { species: "Ganoderma lucidum", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[reishiSp, 6], [encino, 240], [bolsas, 120], [kits, 12]]);
+  const bolsasMelena = await derive(GRANJA, "Bolsas inoculadas de Melena de león", 120, { species: "Hericium erinaceus", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[melenaSp, 6], [encino, 240], [bolsas, 120], [kits, 12]]);
   const bolsasShiitake = await derive(GRANJA, "Bolsas inoculadas de Shiitake", 100, { species: "Lentinula edodes", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[shiitakeSp, 5], [paja, 300], [bolsas, 100], [kits, 10]]);
   for (const b of [bolsasReishi, bolsasMelena, bolsasShiitake]) await stage(GRANJA, b, "inoculacion", GEO.granja, { hours: 4, photos: [fotoInoc] });
 
@@ -206,7 +206,7 @@ async function main() {
 
   await advance(2 * DAY);
   const secoReishi = await derive(GRANJA, "Reishi deshidratado", 6000, { species: "Ganoderma lucidum", kind: "procesado", unit: "g", ratio: "10:1" }, [[cosechaReishi, 60]]);
-  const secoMelena = await derive(GRANJA, "Melena de león deshidratada", 9000, { species: "Hericium erinaceus", kind: "procesado", unit: "g", ratio: "6,7:1" }, [[cosechaMelena, 60]]);
+  const secoMelena = await derive(GRANJA, "Melena de león deshidratada", 9000, { species: "Hericium erinaceus", kind: "procesado", unit: "g", ratio: "6.7:1" }, [[cosechaMelena, 60]]);
   await stage(GRANJA, secoReishi, "secado", GEO.granja, { hours: 18 });
   await stage(GRANJA, secoMelena, "secado", GEO.granja, { hours: 18 });
 
@@ -214,10 +214,10 @@ async function main() {
   const fotoCaps = await photo("Cápsulas de extracto", "Frascos de 60 cápsulas de 500 mg", "reishi", 2);
   const capsReishi = await derive(GRANJA, "Cápsulas de Reishi 500 mg (frasco de 60)", 150, { species: "Ganoderma lucidum", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CR-2412", bestBefore: "2028-12", photo: fotoCaps }, [[secoReishi, 4500]]);
   const capsMelena = await derive(GRANJA, "Cápsulas de Melena de león 500 mg (frasco de 60)", 150, { species: "Hericium erinaceus", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CM-2412", bestBefore: "2028-12", photo: fotoCaps }, [[secoMelena, 4500]]);
-  const sazonador = await derive(GRANJA, "Sazonador umami de setas (tarro de 20 g)", 200, { species: "Hericium erinaceus", kind: "producto", unit: "tarros", recipe: "melena, sal de Añana, ajo negro", bestBefore: "2027-12" }, [[secoMelena, 4000]]);
-  const bandejas = await derive(GRANJA, "Bandeja fresca de Melena de león 250 g", 120, { species: "Hericium erinaceus", kind: "producto", unit: "bandejas", coldChain: "2-6 °C", bestBefore: "7 días" }, [[cosechaMelena, 30]]);
+  const sazonador = await derive(GRANJA, "Sazonador umami de hongos (frasco de 20 g)", 200, { species: "Hericium erinaceus", kind: "producto", unit: "frascos", recipe: "melena de león, sal de Colima, ajo negro", bestBefore: "2027-12" }, [[secoMelena, 4000]]);
+  const bandejas = await derive(GRANJA, "Charola fresca de Melena de león 250 g", 120, { species: "Hericium erinaceus", kind: "producto", unit: "charolas", coldChain: "2-6 °C", bestBefore: "7 días" }, [[cosechaMelena, 30]]);
   for (const x of [capsReishi, capsMelena, sazonador, bandejas]) {
-    await event(GRANJA, x, "envasado", GEO.granja, { notes: "Envasado y etiquetado con QR" });
+    await event(GRANJA, x, "envasado", GEO.granja, { notes: "Empacado y etiquetado con QR" });
     await send(c(GRANJA).ft.updateBatchStatus(x, 3)); // QualityCheck
   }
   const exp2 = (await now()) + 540 * DAY;
@@ -225,7 +225,7 @@ async function main() {
   await send(c(LAB).ft.issueCertificate(capsMelena, "Análisis microbiológico y metales pesados", "Laboratorio de Salud Pública", "0x" + "12".repeat(32), exp2));
   await send(c(LAB).ft.issueCertificate(bandejas, "Registro sanitario de alimento fresco", "Laboratorio de Salud Pública", "0x" + "34".repeat(32), (await now()) + 10 * DAY));
 
-  // 8. Distribución B2B y B2C (cadena de frío para la bandeja)
+  // 8. Distribución B2B y B2C (cadena de frío para la charola)
   await advance(1 * DAY);
   for (const [tok, n] of [[capsReishi, 100], [capsMelena, 100], [sazonador, 150], [bandejas, 100]] as const) {
     await send(c(GRANJA).ft.updateBatchStatus(tok, 1)); // InTransit
@@ -246,7 +246,7 @@ async function main() {
 
   const chainTs = await now();
   console.log(`Semilla lista en ${((Date.now() - t0) / 1000).toFixed(1)} s · ${(await nextToken()) - 1} lotes · reloj de la cadena ${new Date(chainTs * 1000).toISOString()}`);
-  console.log(`Productos: cápsulas reishi #${capsReishi}, cápsulas melena #${capsMelena}, sazonador #${sazonador}, bandeja #${bandejas}; alerta en #${paja} → #${bolsasShiitake}`);
+  console.log(`Productos: cápsulas reishi #${capsReishi}, cápsulas melena #${capsMelena}, sazonador #${sazonador}, charola #${bandejas}; alerta en #${paja} → #${bolsasShiitake}`);
 }
 
 main().then(

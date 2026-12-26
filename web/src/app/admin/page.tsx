@@ -6,6 +6,7 @@ import { Guard } from "@/components/Guard";
 import { TokenCard } from "@/components/TokenCard";
 import { useLive } from "@/hooks/useLive";
 import { api } from "@/lib/api";
+import { Card } from "@/components/ui/card";
 
 export default function Admin() {
   return (
@@ -36,14 +37,14 @@ function AdminInner() {
       </section>
       <section>
         <h2 className="mb-3 text-2xl">Lotes con alerta sanitaria</h2>
-        {recalled.length ? <div className="grid gap-3 sm:grid-cols-2">{recalled.map((l) => <TokenCard key={l.id} lot={l} />)}</div> : <p className="text-sm text-muted">Ninguno.</p>}
+        {recalled.length ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{recalled.map((l) => <TokenCard key={l.id} lot={l} />)}</div> : <p className="text-sm text-muted">Ninguno.</p>}
       </section>
-      <section className="card text-sm">
+      <Card as="section" className="text-sm">
         <h2 className="mb-2 text-xl">Contratos</h2>
         <p>SupplyChain <span className="mono text-muted">{CONTRACT_CONFIG.supplyChain}</span></p>
         <p>FoodTraceability <span className="mono text-muted">{CONTRACT_CONFIG.foodTraceability}</span></p>
         <p>Red <span className="mono text-muted">{CONTRACT_CONFIG.chainId}</span></p>
-      </section>
+      </Card>
     </div>
   );
 }

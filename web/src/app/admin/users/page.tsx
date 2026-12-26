@@ -5,6 +5,8 @@ import { Guard } from "@/components/Guard";
 import { UserTable } from "@/components/UserTable";
 import { useLive } from "@/hooks/useLive";
 import { api } from "@/lib/api";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
 
 export default function AdminUsers() {
   return (
@@ -26,17 +28,17 @@ function UsersInner() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-4xl">Usuarios</h1>
-        <select className="input max-w-48" value={filter} onChange={(e) => setFilter(Number(e.target.value))} aria-label="Filtrar por estado">
+        <Select className="max-w-48" value={filter} onChange={(e) => setFilter(Number(e.target.value))} aria-label="Filtrar por estado">
           <option value={-1}>Todos</option>
           <option value={0}>Pendientes</option>
           <option value={1}>Aprobados</option>
           <option value={2}>Rechazados</option>
           <option value={3}>Cancelados</option>
-        </select>
+        </Select>
       </div>
-      <div className="card">
+      <Card>
         <UserTable users={(users.data ?? []).filter((u) => filter === -1 || u.status === filter)} onDone={users.reload} />
-      </div>
+      </Card>
     </div>
   );
 }

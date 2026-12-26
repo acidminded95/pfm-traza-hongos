@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Indexador, archivos IPFS, lecturas con raíz de Merkle y chat para la trazabilidad de hongos",
   "scripts": {
-    "start": "node src/server.ts",
+    "start": "node --env-file-if-exists=.env src/server.ts",
     "seed": "node scripts/seed.ts",
     "test": "node --test test/*.test.ts"
   },

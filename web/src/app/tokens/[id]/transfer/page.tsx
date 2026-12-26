@@ -10,6 +10,10 @@ import { useLive } from "@/hooks/useLive";
 import { useTx, useWallet } from "@/hooks/useWallet";
 import { api, short } from "@/lib/api";
 import { web3 } from "@/lib/web3";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 export default function TransferPage() {
   return (
@@ -41,33 +45,32 @@ function TransferInner() {
     <div className="mx-auto max-w-xl space-y-6">
       <h1 className="text-4xl">Transferir</h1>
       <p className="text-muted">{lot.data ? `Lote #${lot.data.id} · ${lot.data.name}` : "…"} · tu saldo: <b className="text-ink" data-testid="balance">{bal.toString()}</b></p>
-      <div className="card space-y-4">
+      <Card className="space-y-4">
         <div>
-          <label className="label" htmlFor="to">Destinatario ({target ? ROLE_LABEL[target] : "—"})</label>
-          <select id="to" className="input" value={to} onChange={(e) => setTo(e.target.value)}>
+          <Label htmlFor="to">Destinatario ({target ? ROLE_LABEL[target] : "—"})</Label>
+          <Select id="to" value={to} onChange={(e) => setTo(e.target.value)}>
             <option value="">Elige…</option>
             {recipients.map((u) => <option key={u.userAddress} value={u.userAddress}>{nameOf(u.userAddress) ?? "Sin nombre"} · {short(u.userAddress)}</option>)}
-          </select>
+          </Select>
           <input className="input mono mt-2 text-xs" placeholder="o pega una dirección 0x…" value={to} onChange={(e) => setTo(e.target.value.trim())} aria-label="Dirección del destinatario" />
         </div>
         <div>
-          <label className="label" htmlFor="amount">Cantidad</label>
+          <Label htmlFor="amount">Cantidad</Label>
           <div className="flex gap-2">
             <input id="amount" className="input mono" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} />
-            <button className="btn-ghost" onClick={() => setAmount(bal.toString())}>Todo</button>
+            <Button variant="ghost" onClick={() => setAmount(bal.toString())}>Todo</Button>
           </div>
         </div>
         {error && <p className="text-sm text-danger">{error}</p>}
-        <button
-          className="btn-primary w-full"
+        <Button className="w-full"
           disabled={Boolean(error) || !/^0x[0-9a-fA-F]{40}$/.test(to) || amt === 0n || tx.status === "signing" || tx.status === "mining"}
           onClick={async () => { if (await tx.run(() => web3.transfer(to, BigInt(id), amt))) router.push("/transfers"); }}
           data-testid="transfer-submit"
         >
           Enviar solicitud de transferencia
-        </button>
+        </Button>
         <TxStatus tx={tx} />
-      </div>
+      </Card>
     </div>
   );
 }

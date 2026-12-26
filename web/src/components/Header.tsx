@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ROLE_LABEL, type Role } from "@/contracts/config";
 import { useWallet } from "@/hooks/useWallet";
 import { short } from "@/lib/api";
+import { Button } from "@/components/ui/button";
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
@@ -29,11 +30,11 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg text-ink" style={{ fontFamily: "var(--font-display)" }}>
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+        <Link href="/" className="mr-auto flex items-center gap-2 text-lg text-ink md:mr-0" style={{ fontFamily: "var(--font-display)" }}>
           <Logo className="h-6 w-6 text-accent" /> Micelio
         </Link>
-        <nav aria-label="Principal" className="flex flex-1 flex-wrap gap-4 text-sm">
+        <nav aria-label="Principal" className="order-last flex w-full flex-wrap gap-x-4 gap-y-1 text-sm md:order-none md:w-auto md:flex-1">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={path.startsWith(l.href) ? "text-accent" : "text-muted hover:text-ink"}>
               {l.label}
@@ -46,13 +47,13 @@ export function Header() {
           </span>
         )}
         {account ? (
-          <button key="wallet" className="btn-ghost mono text-xs" onClick={disconnect} title="Desconectar" data-testid="wallet">
+          <Button key="wallet" variant="ghost" className="mono text-xs" onClick={disconnect} title="Desconectar" data-testid="wallet">
             {short(account)}
-          </button>
+          </Button>
         ) : (
-          <button key="connect" className="btn-primary" onClick={connect} disabled={connecting} data-testid="connect">
+          <Button key="connect" onClick={connect} disabled={connecting} data-testid="connect">
             {connecting ? "Conectando…" : "Conectar MetaMask"}
-          </button>
+          </Button>
         )}
       </div>
       {wrongNetwork && (

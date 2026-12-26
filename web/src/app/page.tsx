@@ -7,6 +7,9 @@ import { useTx, useWallet } from "@/hooks/useWallet";
 import { web3 } from "@/lib/web3";
 import { TraceSearch } from "@/components/TraceSearch";
 import { TxStatus } from "@/components/TxStatus";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
 
 const ROLE_HELP: Record<Role, string> = {
   Producer: "Esporas, sustratos, bolsas de cultivo y material estéril.",
@@ -30,7 +33,7 @@ export default function Home() {
   const status = user ? Number(user.status) : null;
   return (
     <div className="space-y-12">
-      <section className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
+      <section className="grid grid-cols-1 gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
         <div>
           <h1 className="text-5xl leading-tight md:text-6xl">Del frasco a la espora.</h1>
           <p className="mt-4 max-w-xl text-lg text-muted">
@@ -41,18 +44,18 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="card space-y-4" data-testid="onboarding">
+        <Card className="space-y-4" data-testid="onboarding">
           {!account && (
             <>
               <h2 className="text-2xl">Entra en la red</h2>
               <p className="text-sm text-muted">Conecta tu cartera para operar como proveedor, granja, distribuidor, restaurante o autoridad.</p>
-              <button className="btn-primary w-full" onClick={connect}>Conectar MetaMask</button>
+              <Button className="w-full" onClick={connect}>Conectar MetaMask</Button>
             </>
           )}
           {account && !user && !isAdmin && (
             <>
               <h2 className="text-2xl">Solicita tu rol</h2>
-              <div className="grid gap-2" role="radiogroup" aria-label="Rol">
+              <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Rol">
                 {ROLES.map((r) => (
                   <label key={r} className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${role === r ? "border-accent bg-raised" : "border-line"}`}>
                     <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mt-1 accent-[var(--color-accent)]" />
@@ -63,9 +66,9 @@ export default function Home() {
                   </label>
                 ))}
               </div>
-              <button className="btn-primary w-full" disabled={tx.status === "signing" || tx.status === "mining"} onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }} data-testid="request-role">
+              <Button className="w-full" disabled={tx.status === "signing" || tx.status === "mining"} onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }} data-testid="request-role">
                 Solicitar rol
-              </button>
+              </Button>
               <TxStatus tx={tx} />
             </>
           )}
@@ -73,21 +76,21 @@ export default function Home() {
             <div data-testid="pending">
               <h2 className="text-2xl">Solicitud enviada</h2>
               <p className="mt-2 text-sm text-muted">Has pedido el rol <b>{ROLE_LABEL[user!.role as Role]}</b>. El administrador debe aprobarlo; esta página se actualizará sola.</p>
-              <button className="btn-ghost mt-4" onClick={() => void refreshUser()}>Comprobar ahora</button>
+              <Button variant="ghost" className="mt-4" onClick={() => void refreshUser()}>Comprobar ahora</Button>
             </div>
           )}
           {account && (status === UserStatus.Rejected || status === UserStatus.Canceled) && (
             <div>
               <h2 className="text-2xl">Solicitud {status === UserStatus.Rejected ? "rechazada" : "cancelada"}</h2>
               <p className="mt-2 text-sm text-muted">Puedes pedir otro rol.</p>
-              <select className="input mt-3" value={role} onChange={(e) => setRole(e.target.value as Role)} aria-label="Nuevo rol">
+              <Select className="mt-3" value={role} onChange={(e) => setRole(e.target.value as Role)} aria-label="Nuevo rol">
                 {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-              </select>
-              <button className="btn-primary mt-3 w-full" onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }}>Volver a solicitar</button>
+              </Select>
+              <Button className="mt-3 w-full" onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }}>Volver a solicitar</Button>
               <TxStatus tx={tx} />
             </div>
           )}
-        </div>
+        </Card>
       </section>
     </div>
   );

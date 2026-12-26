@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { Interface } from "ethers";
+import { ABIS } from "@/contracts/config";
 import { features, meta, short } from "@/lib/api";
 import { humanError, Web3Service } from "@/lib/web3";
 
@@ -10,6 +12,10 @@ describe("humanError", () => {
   it("traduce los errores personalizados del contrato", () => {
     expect(humanError({ revert: { name: "InsufficientBalance" } })).toBe("Saldo insuficiente.");
     expect(humanError({ revert: { name: "TokenRecalled" } })).toMatch(/alerta sanitaria/);
+  });
+  it("descodifica el revert aunque la cartera lo anide", () => {
+    const data = new Interface(ABIS.SupplyChain).getError("InvalidRoleTransfer")!.selector;
+    expect(humanError({ code: "CALL_EXCEPTION", info: { error: { data: { data } } } })).toMatch(/no permite enviar a ese rol/);
   });
   it("si no lo conoce, enseña el mensaje original", () => {
     expect(humanError({ revert: { name: "Otro" }, shortMessage: "execution reverted" })).toBe("execution reverted");

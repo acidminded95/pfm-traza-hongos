@@ -6,6 +6,7 @@ import { useTx, useWallet } from "@/hooks/useWallet";
 import { api } from "@/lib/api";
 import { web3 } from "@/lib/web3";
 import { TxStatus } from "./TxStatus";
+import { Button } from "@/components/ui/button";
 
 type Action = { contract: string; method: string; args: unknown[]; summary: string };
 interface Msg { role: "user" | "assistant"; content: string; actions?: Action[]; model?: string }
@@ -47,9 +48,9 @@ function ActionButton({ a }: { a: Action }) {
       <p className="text-xs text-muted">{a.summary}</p>
       {/* lo que se firma de verdad, no solo el resumen del modelo */}
       <p className="mono mt-1 break-all text-[11px]">{p.text}</p>
-      <button className="btn-primary mt-2 text-xs" disabled={!account || tx.status === "signing" || tx.status === "mining" || tx.status === "done"} onClick={() => void tx.run(p.send)}>
+      <Button className="mt-2 text-xs" disabled={!account || tx.status === "signing" || tx.status === "mining" || tx.status === "done"} onClick={() => void tx.run(p.send)}>
         {account ? "Firmar en MetaMask" : "Conecta tu cartera"}
-      </button>
+      </Button>
       <TxStatus tx={tx} />
     </div>
   );
@@ -104,13 +105,13 @@ export function ChatWidget() {
           </div>
           <form className="flex gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
             <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe tu pregunta" aria-label="Pregunta" />
-            <button className="btn-primary" disabled={busy || !text.trim()}>Enviar</button>
+            <Button disabled={busy || !text.trim()}>Enviar</Button>
           </form>
         </section>
       )}
-      <button className="btn-primary float-right rounded-full px-5 py-3 shadow-lg" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="chat-toggle">
+      <Button className="float-right rounded-full px-5 py-3 shadow-lg" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="chat-toggle">
         {open ? "Cerrar" : "Asistente"}
-      </button>
+      </Button>
     </div>
   );
 }

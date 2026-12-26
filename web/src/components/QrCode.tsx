@@ -8,8 +8,10 @@ export function QrCode({ id }: { id: number }) {
   const [url, setUrl] = useState("");
   useEffect(() => {
     const u = `${window.location.origin}/trace/${id}`;
-    setUrl(u);
-    QRCode.toDataURL(u, { margin: 1, width: 240, color: { dark: "#101a0c", light: "#efe8d8" } }).then(setSrc);
+    QRCode.toDataURL(u, { margin: 1, width: 240, color: { dark: "#101a0c", light: "#efe8d8" } }).then((s) => {
+      setUrl(u);
+      setSrc(s);
+    });
   }, [id]);
   if (!src) return null;
   return (

@@ -10,6 +10,10 @@ import { useLive } from "@/hooks/useLive";
 import { useTx, useWallet } from "@/hooks/useWallet";
 import { api } from "@/lib/api";
 import { web3 } from "@/lib/web3";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 
 export default function CreateToken() {
   return (
@@ -19,7 +23,7 @@ export default function CreateToken() {
   );
 }
 
-const UNITS = ["ud", "kg", "g", "jeringas", "bolsas", "kits", "frascos", "tarros", "bandejas"];
+const UNITS = ["pza", "kg", "g", "jeringas", "bolsas", "kits", "frascos", "charolas"];
 
 function CreateInner() {
   const { account, role } = useWallet();
@@ -28,7 +32,7 @@ function CreateInner() {
   const isProducer = role === "Producer";
   const [name, setName] = useState("");
   const [supply, setSupply] = useState("");
-  const [unit, setUnit] = useState("ud");
+  const [unit, setUnit] = useState("pza");
   const [species, setSpecies] = useState("");
   const [extra, setExtra] = useState<{ k: string; v: string }[]>([{ k: "", v: "" }]);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -53,7 +57,7 @@ function CreateInner() {
   const parents = Object.entries(picked).filter(([, v]) => Number(v) > 0).map(([id, v]) => [BigInt(id), BigInt(v)] as const);
   const valid = name.trim() && Number(supply) > 0 && (isProducer || parents.length > 0);
 
-  if (role !== "Producer" && role !== "Factory" && role !== "Retailer") return <p className="card text-muted">Tu rol no crea lotes.</p>;
+  if (role !== "Producer" && role !== "Factory" && role !== "Retailer") return <Card as="p" className="text-muted">Tu rol no crea lotes.</Card>;
 
   const submit = async () => {
     const ok = await tx.run(() =>
@@ -69,23 +73,23 @@ function CreateInner() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-4xl">{isProducer ? "Nuevo insumo" : "Nuevo lote derivado"}</h1>
-      <div className="card grid gap-4 md:grid-cols-2">
+      <Card className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
-          <label className="label" htmlFor="name">Nombre</label>
+          <Label htmlFor="name">Nombre</Label>
           <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={isProducer ? "Jeringas de esporas de Reishi" : "Cápsulas de Melena de león 500 mg"} />
         </div>
         <div>
-          <label className="label" htmlFor="supply">Cantidad</label>
+          <Label htmlFor="supply">Cantidad</Label>
           <input id="supply" className="input mono" inputMode="numeric" value={supply} onChange={(e) => setSupply(e.target.value.replace(/\D/g, ""))} />
         </div>
         <div>
-          <label className="label" htmlFor="unit">Unidad</label>
-          <select id="unit" className="input" value={unit} onChange={(e) => setUnit(e.target.value)}>
+          <Label htmlFor="unit">Unidad</Label>
+          <Select id="unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
             {UNITS.map((u) => <option key={u}>{u}</option>)}
-          </select>
+          </Select>
         </div>
         <div className="md:col-span-2">
-          <label className="label" htmlFor="species">Especie (opcional)</label>
+          <Label htmlFor="species">Especie (opcional)</Label>
           <input id="species" className="input italic" value={species} onChange={(e) => setSpecies(e.target.value)} placeholder="Ganoderma lucidum" />
         </div>
         <div className="md:col-span-2">
@@ -102,10 +106,10 @@ function CreateInner() {
           <span className="label">Foto del lote</span>
           <FileDrop onUploaded={(f) => setPhoto(f.cid)} accept="image/*" />
         </div>
-      </div>
+      </Card>
 
       {!isProducer && (
-        <div className="card space-y-3">
+        <Card className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="flex-1 text-xl">Lotes de origen</h2>
             <label className="flex items-center gap-2 text-sm">
@@ -134,16 +138,16 @@ function CreateInner() {
               );
             })}
           </ul>
-        </div>
+        </Card>
       )}
 
       <details className="text-xs text-muted">
         <summary>JSON de características</summary>
         <pre className="mono mt-2 overflow-auto rounded-lg bg-raised p-3">{featuresJson}</pre>
       </details>
-      <button className="btn-primary" disabled={!valid || tx.status === "signing" || tx.status === "mining"} onClick={submit} data-testid="create-submit">
+      <Button disabled={!valid || tx.status === "signing" || tx.status === "mining"} onClick={submit} data-testid="create-submit">
         Crear lote
-      </button>
+      </Button>
       <TxStatus tx={tx} />
     </div>
   );

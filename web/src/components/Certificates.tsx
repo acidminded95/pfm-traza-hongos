@@ -5,6 +5,7 @@ import { useTx, useWallet } from "@/hooks/useWallet";
 import { short, type Certificate } from "@/lib/api";
 import { web3 } from "@/lib/web3";
 import { TxStatus } from "./TxStatus";
+import { Button } from "@/components/ui/button";
 
 const COLOR = ["border-ok/60 text-ok", "border-warm/60 text-warm", "border-danger/60 text-danger"];
 
@@ -18,20 +19,19 @@ function Row({ c }: { c: Certificate }) {
         <span className={`pill ${COLOR[c.status]}`}>{CERT_STATUS[c.status]}</span>
         <span className={`flex-1 ${c.status === 2 ? "line-through opacity-70" : ""}`}>{c.certificateType}</span>
         {canRevoke && (
-          <button
-            className="btn-danger text-xs"
+          <Button variant="danger" className="text-xs"
             onClick={() => {
               const reason = prompt("Motivo de la revocación");
               if (reason) void tx.run(() => web3.revokeCertificate(BigInt(c.id), reason));
             }}
           >
             Revocar
-          </button>
+          </Button>
         )}
       </div>
       <p className="mt-1 text-xs text-muted">
         {c.lotName && <span className="block text-warm">Lote #{c.batchId} · {c.lotName}</span>}
-        {c.issuer} · emitido {new Date(c.issuedDate * 1000).toLocaleDateString("es-ES")} · caduca {new Date(c.expiryDate * 1000).toLocaleDateString("es-ES")} · documento <span className="mono">{short(c.documentHash)}</span>
+        {c.issuer} · emitido {new Date(c.issuedDate * 1000).toLocaleDateString("es-MX")} · caduca {new Date(c.expiryDate * 1000).toLocaleDateString("es-MX")} · documento <span className="mono">{short(c.documentHash)}</span>
       </p>
       <TxStatus tx={tx} />
     </li>

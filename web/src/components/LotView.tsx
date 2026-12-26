@@ -13,6 +13,7 @@ import { QrCode } from "./QrCode";
 import { Timeline } from "./Timeline";
 import { TransferList } from "./TransferList";
 import type { Stop } from "./MapView";
+import { Card } from "@/components/ui/card";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="h-80 animate-pulse rounded-xl bg-raised" /> });
 
@@ -20,7 +21,7 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
   const { account, role, isAdmin } = useWallet();
   const lot = useLive(() => api.lot(id), [id]);
   const trace = useLive(() => api.trace(id), [id]);
-  if (lot.error) return <p className="card text-danger">{lot.error === "lote no encontrado" ? `No existe el lote #${id}.` : lot.error}</p>;
+  if (lot.error) return <Card as="p" className="text-danger">{lot.error === "lote no encontrado" ? `No existe el lote #${id}.` : lot.error}</Card>;
   if (!lot.data) return <p className="text-muted">Cargando lote #{id}…</p>;
   const l = lot.data;
   const f = features(l);
@@ -49,14 +50,14 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
         </div>
       )}
 
-      <header className="grid gap-6 md:grid-cols-[1fr_auto]">
+      <header className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto]">
         <div className="flex gap-5">
           {photo && <img src={api.fileUrl(photo)} alt="" className="hidden h-32 w-44 rounded-xl object-cover sm:block" />}
           <div>
             <p className="mono text-sm text-muted">Lote #{l.id} · {BATCH_STATUS[l.status] ?? ""}</p>
             <h1 className="text-4xl">{l.name}</h1>
             <p className="mt-1 text-muted">
-              {l.totalSupply} {String(f.unit ?? "ud")} {typeof f.species === "string" && <>· <i>{f.species}</i></>} · creado por {l.creatorName ?? short(l.creator)} el {new Date(l.dateCreated * 1000).toLocaleDateString("es-ES")}
+              {l.totalSupply} {String(f.unit ?? "pza")} {typeof f.species === "string" && <>· <i>{f.species}</i></>} · creado por {l.creatorName ?? short(l.creator)} el {new Date(l.dateCreated * 1000).toLocaleDateString("es-MX")}
             </p>
             <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
               {Object.entries(f).filter(([k]) => !hidden.has(k)).map(([k, v]) => (
@@ -71,12 +72,12 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
         <QrCode id={l.id} />
       </header>
 
-      <section className="card">
+      <Card as="section">
         <h2 className="mb-4 text-2xl">Genealogía</h2>
         {trace.data ? <Genealogy up={trace.data.up} down={trace.data.down} base={actions ? "/tokens" : "/trace"} /> : <p className="text-muted">…</p>}
-      </section>
+      </Card>
 
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
         <section>
           <h2 className="mb-4 text-2xl">Línea de tiempo</h2>
           <Timeline events={history} />
@@ -86,11 +87,11 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
             <h2 className="mb-4 text-2xl">Recorrido</h2>
             <MapView stops={stops} />
           </section>
-          <section className="card">
+          <Card as="section">
             <h2 className="mb-2 text-xl">Certificados</h2>
             <Certificates items={[...l.certificates, ...l.inheritedCertificates]} />
-          </section>
-          <section className="card">
+          </Card>
+          <Card as="section">
             <h2 className="mb-2 text-xl">Quién lo tiene</h2>
             <ul className="text-sm">
               {l.balances.map((b) => (
@@ -100,28 +101,28 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
         </div>
       </div>
 
-      <section className="card">
+      <Card as="section">
         <h2 className="mb-2 text-xl">Transferencias</h2>
         <TransferList items={l.transfers} me={account} onDone={lot.reload} />
-      </section>
+      </Card>
 
       {actions && participant && role !== "Consumer" && role !== "Auditor" && (
-        <section className="grid gap-6 md:grid-cols-2">
-          <div className="card">
+        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card>
             <h2 className="mb-3 text-xl">Registrar evidencias</h2>
             <EvidenceForm lot={l} />
-          </div>
-          <div className="card space-y-6">
+          </Card>
+          <Card className="space-y-6">
             <div>
               <h2 className="mb-3 text-xl">Estado del lote</h2>
               <StatusForm lot={l} />
             </div>
             {(role === "Authority" || isAdmin) && <AuthorityPanel lot={l} />}
-          </div>
+          </Card>
         </section>
       )}
     </article>

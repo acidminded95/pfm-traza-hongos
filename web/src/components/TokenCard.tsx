@@ -17,7 +17,7 @@ export function TokenCard({ lot, balance }: { lot: Lot; balance?: string }) {
           <h3 className="truncate text-lg group-hover:text-accent">{lot.name}</h3>
           <p className="text-sm text-muted">
             {balance !== undefined ? <>Saldo <b className="text-ink">{balance}</b> de </> : null}
-            {lot.totalSupply} {String(f.unit ?? "ud")}
+            {lot.totalSupply} {String(f.unit ?? "pza")}
             {typeof f.species === "string" && <> · <i>{f.species}</i></>}
           </p>
         </div>

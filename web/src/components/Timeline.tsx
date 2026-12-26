@@ -78,7 +78,7 @@ export function Timeline({ events }: { events: LotEvent[] }) {
           <li key={e.id} className="relative">
             <span className={`absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-bg ${alert ? "bg-danger" : "bg-accent"}`} aria-hidden="true" />
             <p className="text-xs text-muted">
-              {new Date(e.timestamp * 1000).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })} · {e.actorName ?? short(e.actor)}
+              {new Date(e.timestamp * 1000).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })} · {e.actorName ?? short(e.actor)}
             </p>
             <h4 className={`text-lg ${alert ? "text-danger" : ""}`}>{title(e.eventType)}</h4>
             <p className="text-sm text-muted">{e.location}</p>

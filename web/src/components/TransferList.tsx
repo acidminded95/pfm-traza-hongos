@@ -6,6 +6,7 @@ import { useTx } from "@/hooks/useWallet";
 import { short, type Transfer } from "@/lib/api";
 import { web3 } from "@/lib/web3";
 import { TxStatus } from "./TxStatus";
+import { Button } from "@/components/ui/button";
 
 const LABEL = ["Pendiente", "Aceptada", "Rechazada"];
 const COLOR = ["border-warm/60 text-warm", "border-ok/60 text-ok", "border-danger/60 text-danger"];
@@ -24,14 +25,14 @@ export function TransferRow({ t, me, onDone }: { t: Transfer; me?: string | null
           {t.amount} × {t.tokenName ?? `lote #${t.tokenId}`}
         </Link>
         <span className="text-xs text-muted">
-          {t.fromName ?? short(t.from)} → {t.toName ?? short(t.to)} · {new Date(t.dateCreated * 1000).toLocaleDateString("es-ES")}
+          {t.fromName ?? short(t.from)} → {t.toName ?? short(t.to)} · {new Date(t.dateCreated * 1000).toLocaleDateString("es-MX")}
         </span>
       </div>
       <span className={`pill ${COLOR[t.status]}`}>{LABEL[t.status]}</span>
       {incoming && t.status === TransferStatus.Pending && (
         <span className="flex gap-2">
-          <button className="btn-primary" onClick={() => act(() => web3.acceptTransfer(BigInt(t.id)))} data-testid={`accept-${t.id}`}>Aceptar</button>
-          <button className="btn-danger" onClick={() => act(() => web3.rejectTransfer(BigInt(t.id)))} data-testid={`reject-${t.id}`}>Rechazar</button>
+          <Button onClick={() => act(() => web3.acceptTransfer(BigInt(t.id)))} data-testid={`accept-${t.id}`}>Aceptar</Button>
+          <Button variant="danger" onClick={() => act(() => web3.rejectTransfer(BigInt(t.id)))} data-testid={`reject-${t.id}`}>Rechazar</Button>
         </span>
       )}
       <div className="w-full empty:hidden"><TxStatus tx={tx} /></div>

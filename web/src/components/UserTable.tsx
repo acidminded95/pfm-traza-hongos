@@ -4,6 +4,7 @@ import { ROLE_LABEL, UserStatus, type Role } from "@/contracts/config";
 import { useTx } from "@/hooks/useWallet";
 import { web3 } from "@/lib/web3";
 import { TxStatus } from "./TxStatus";
+import { Button } from "@/components/ui/button";
 
 export interface UserRow { id: number; userAddress: string; role: string; status: number; name?: string }
 const LABEL = ["Pendiente", "Aprobado", "Rechazado", "Cancelado"];
@@ -25,9 +26,9 @@ function Row({ u, onDone }: { u: UserRow; onDone?: () => void }) {
       <td className="py-3 pr-3"><span className={`pill ${COLOR[u.status]}`}>{LABEL[u.status]}</span></td>
       <td className="py-3">
         <div className="flex flex-wrap gap-2">
-          {u.status !== UserStatus.Approved && <button className="btn-primary text-xs" onClick={() => set(UserStatus.Approved)} data-testid="approve">Aprobar</button>}
-          {u.status === UserStatus.Pending && <button className="btn-danger text-xs" onClick={() => set(UserStatus.Rejected)} data-testid="reject-user">Rechazar</button>}
-          {u.status === UserStatus.Approved && <button className="btn-ghost text-xs" onClick={() => set(UserStatus.Canceled)}>Cancelar</button>}
+          {u.status !== UserStatus.Approved && <Button className="text-xs" onClick={() => set(UserStatus.Approved)} data-testid="approve">Aprobar</Button>}
+          {u.status === UserStatus.Pending && <Button variant="danger" className="text-xs" onClick={() => set(UserStatus.Rejected)} data-testid="reject-user">Rechazar</Button>}
+          {u.status === UserStatus.Approved && <Button variant="ghost" className="text-xs" onClick={() => set(UserStatus.Canceled)}>Cancelar</Button>}
         </div>
         <TxStatus tx={tx} />
       </td>

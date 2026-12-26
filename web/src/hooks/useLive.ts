@@ -19,7 +19,9 @@ export function useLive<T>(load: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const ref = useRef(load);
-  ref.current = load;
+  useEffect(() => {
+    ref.current = load;
+  });
   const reload = useCallback(() => {
     ref.current().then(
       (d) => {

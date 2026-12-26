@@ -37,7 +37,7 @@ function TokensInner() {
         </div>
         {canCreate && <Link href="/tokens/create" className="btn-primary">Crear lote</Link>}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {(lots.data ?? []).map((l) => <TokenCard key={l.id} lot={l} />)}
       </div>
       {lots.data?.length === 0 && <p className="text-muted">No hay lotes que mostrar.</p>}

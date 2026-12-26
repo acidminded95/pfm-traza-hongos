@@ -4,12 +4,26 @@ import SupplyChainAbi from "./SupplyChain.abi.json";
 import FoodTraceabilityAbi from "./FoodTraceability.abi.json";
 
 export const CONTRACT_CONFIG = {
+  /** Contrato principal del enunciado (el mismo que `supplyChain`) y su ABI. */
+  address: (process.env.NEXT_PUBLIC_SUPPLY_CHAIN ?? deployment.supplyChain) as `0x${string}`,
+  abi: SupplyChainAbi,
   chainId: Number(process.env.NEXT_PUBLIC_CHAIN_ID ?? deployment.chainId),
   rpcUrl: process.env.NEXT_PUBLIC_RPC_URL ?? deployment.rpcUrl,
   supplyChain: (process.env.NEXT_PUBLIC_SUPPLY_CHAIN ?? deployment.supplyChain) as `0x${string}`,
   foodTraceability: (process.env.NEXT_PUBLIC_FOOD_TRACEABILITY ?? deployment.foodTraceability) as `0x${string}`,
   adminAddress: deployment.admin as `0x${string}`,
   apiUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8711",
+};
+
+const EXPLORERS: Record<number, string> = { 11155111: "https://sepolia.etherscan.io" };
+
+/** Red del despliegue: Anvil en local o Sepolia. */
+export const NETWORK_CONFIG = {
+  chainId: CONTRACT_CONFIG.chainId,
+  chainName: CONTRACT_CONFIG.chainId === 11155111 ? "Sepolia" : "Anvil local (Micelio)",
+  rpcUrls: [CONTRACT_CONFIG.rpcUrl],
+  nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  explorer: EXPLORERS[CONTRACT_CONFIG.chainId],
 };
 
 export const ABIS = { SupplyChain: SupplyChainAbi, FoodTraceability: FoodTraceabilityAbi };

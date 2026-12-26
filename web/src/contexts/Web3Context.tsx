@@ -1,7 +1,7 @@
 "use client";
 // Estado global de la cartera (README): cuenta, red, rol y si es admin. Se recuerda en localStorage
 // y se reconecta sola; al cambiar de cuenta o de red en MetaMask se actualiza todo sin recargar.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BrowserProvider } from "ethers";
 import { CONTRACT_CONFIG, UserStatus, type Role } from "@/contracts/config";
 import { web3, Web3Service, humanError, type UserInfo } from "@/lib/web3";
@@ -34,24 +34,29 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const turn = useRef(0);
+
   const load = useCallback(async (addr: string) => {
     const [admin, info] = await Promise.all([web3.isAdmin(addr), web3.getUserInfo(addr)]);
-    setIsAdmin(admin);
-    setUser(info.id === 0n ? null : info);
+    return { admin, user: info.id === 0n ? null : info };
   }, []);
 
   const attach = useCallback(
     async (addr: string) => {
-      const provider = new BrowserProvider(window.ethereum!);
-      web3.setSigner(await provider.getSigner(addr));
-      const network = await provider.getNetwork();
+      // si se cambia de cuenta varias veces seguidas, solo cuenta la última
+      const mine = ++turn.current;
       localStorage.setItem(KEY, JSON.stringify({ connected: true }));
-      // primero el rol y luego la cuenta: así la interfaz nunca mezcla la cuenta nueva con el rol anterior
-      await load(addr).catch((e) => {
-        setIsAdmin(false);
-        setUser(null);
-        setError(humanError(e));
-      });
+      const provider = new BrowserProvider(window.ethereum!);
+      const [signer, network, who] = await Promise.all([
+        provider.getSigner(addr),
+        provider.getNetwork(),
+        load(addr).catch((e) => ({ admin: false, user: null, error: humanError(e) })),
+      ]);
+      if (mine !== turn.current) return;
+      web3.setSigner(signer);
+      setIsAdmin(who.admin);
+      setUser(who.user);
+      setError("error" in who ? who.error : null);
       setChainId(Number(network.chainId));
       setAccount(addr);
     },
@@ -72,6 +77,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
   }, [attach]);
 
   const disconnect = useCallback(() => {
+    turn.current++;
     localStorage.removeItem(KEY);
     web3.setSigner(undefined);
     setAccount(null);
@@ -119,7 +125,10 @@ export function Web3Provider({ children }: { children: ReactNode }) {
       disconnect,
       switchNetwork: Web3Service.switchNetwork,
       refreshUser: async () => {
-        if (account) await load(account);
+        if (!account) return;
+        const who = await load(account);
+        setIsAdmin(who.admin);
+        setUser(who.user);
       },
     }),
     [account, chainId, isAdmin, user, connecting, error, connect, disconnect, load],

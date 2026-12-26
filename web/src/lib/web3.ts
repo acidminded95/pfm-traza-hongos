@@ -1,7 +1,7 @@
 // Web3Service (README): toda la interacción con los contratos pasa por aquí.
 // Lecturas con un proveedor JSON-RPC propio; escrituras con el firmante de MetaMask.
-import { BrowserProvider, Contract, JsonRpcProvider, type Eip1193Provider, type Signer } from "ethers";
-import { ABIS, CONTRACT_CONFIG, type Role } from "@/contracts/config";
+import { BrowserProvider, Contract, Interface, JsonRpcProvider, type Eip1193Provider, type Signer } from "ethers";
+import { ABIS, CONTRACT_CONFIG, NETWORK_CONFIG, type Role } from "@/contracts/config";
 
 declare global {
   interface Window {
@@ -11,11 +11,31 @@ declare global {
 
 export interface UserInfo { id: bigint; userAddress: string; role: string; status: number }
 
+const ERRORS = [new Interface(ABIS.SupplyChain), new Interface(ABIS.FoodTraceability)];
+
+/** Nombre del error personalizado. Al estimar el gas llega sin descodificar y cada cartera lo anida a su manera. */
+function revertName(e: unknown, depth = 0): string | undefined {
+  if (!e || typeof e !== "object" || depth > 5) return;
+  const x = e as Record<string, unknown>;
+  const known = (x.revert as { name?: string } | null | undefined)?.name;
+  if (known) return known;
+  if (typeof x.data === "string" && x.data.length >= 10) {
+    for (const i of ERRORS) {
+      const name = i.parseError(x.data)?.name;
+      if (name) return name;
+    }
+  }
+  for (const k of ["data", "error", "info", "cause", "originalError"]) {
+    const name = revertName(x[k], depth + 1);
+    if (name) return name;
+  }
+}
+
 /** Traduce el error de un revert (errores personalizados) a un mensaje legible. */
 export function humanError(e: unknown): string {
-  const x = e as { code?: string | number; shortMessage?: string; reason?: string; revert?: { name?: string }; info?: { error?: { message?: string } } };
+  const x = e as { code?: string | number; shortMessage?: string; reason?: string; info?: { error?: { message?: string } } };
   if (x?.code === "ACTION_REJECTED" || x?.code === 4001) return "Has cancelado la firma en la cartera.";
-  const name = x?.revert?.name;
+  const name = revertName(e);
   const MAP: Record<string, string> = {
     NotAdmin: "Solo el administrador puede hacerlo.",
     NotApproved: "Tu cuenta aún no está aprobada.",
@@ -33,6 +53,15 @@ export function humanError(e: unknown): string {
     InactiveActor: "Registra tu actor (perfil) antes de operar.",
     NotHolder: "Debes poseer el lote o haberlo creado.",
     InvalidExpiry: "La caducidad debe ser futura.",
+    UserNotFound: "Esa cuenta no ha solicitado ningún rol.",
+    ZeroAmount: "La cantidad debe ser mayor que cero.",
+    EmptyName: "Falta el nombre.",
+    EmptyField: "Falta un dato obligatorio.",
+    TokenNotFound: "Ese lote no existe.",
+    BatchNotFound: "Ese lote no existe.",
+    CertificateNotFound: "Ese certificado no existe.",
+    AlreadyRevoked: "El certificado ya estaba revocado.",
+    LengthMismatch: "Cada lote de origen necesita su cantidad.",
     WrongRole: "Ese rol no coincide con el aprobado.",
   };
   if (name && MAP[name]) return MAP[name];
@@ -78,7 +107,7 @@ export class Web3Service {
       if ((e as { code?: number }).code !== 4902) throw e;
       await window.ethereum!.request({
         method: "wallet_addEthereumChain",
-        params: [{ chainId: id, chainName: "Anvil local (Micelio)", rpcUrls: [CONTRACT_CONFIG.rpcUrl], nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 } }],
+        params: [{ chainId: id, chainName: NETWORK_CONFIG.chainName, rpcUrls: NETWORK_CONFIG.rpcUrls, nativeCurrency: NETWORK_CONFIG.nativeCurrency }],
       });
     }
   }

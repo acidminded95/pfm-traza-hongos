@@ -8,6 +8,7 @@ import { TransferList } from "@/components/TransferList";
 import { useLive } from "@/hooks/useLive";
 import { useWallet } from "@/hooks/useWallet";
 import { api } from "@/lib/api";
+import { Card } from "@/components/ui/card";
 
 const ACTIVITY: Record<string, string> = {
   TokenCreated: "Lote creado",
@@ -73,20 +74,20 @@ function DashboardInner() {
         ))}
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr]">
         <section>
           <h2 className="mb-3 text-2xl">Mis lotes</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(mine.data ?? []).map((l) => <TokenCard key={l.id} lot={l} />)}
           </div>
           {mine.data?.length === 0 && <p className="text-sm text-muted">Aún no tienes lotes.</p>}
         </section>
         <section className="space-y-6">
-          <div className="card">
+          <Card>
             <h2 className="mb-2 text-xl">Esperan tu firma</h2>
             <TransferList items={pending} me={account} onDone={transfers.reload} empty="Nada pendiente." />
-          </div>
-          <div className="card">
+          </Card>
+          <Card>
             <h2 className="mb-2 text-xl">Actividad en la cadena</h2>
             <ul className="space-y-2 text-sm">
               {(activity.data ?? []).map((a) => (
@@ -96,7 +97,7 @@ function DashboardInner() {
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </section>
       </div>
     </div>

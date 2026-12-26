@@ -26,7 +26,7 @@ function Node({ n, dir, depth, base }: { n: TraceNode; dir: "up" | "down"; depth
 
 export function Genealogy({ up, down, base = "/tokens" }: { up: TraceNode; down: TraceNode; base?: string }) {
   return (
-    <div className="grid gap-6 md:grid-cols-2" data-testid="genealogy">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2" data-testid="genealogy">
       <div>
         <h3 className="label">De dónde viene</h3>
         {up.parents?.length ? <ul className="-ml-5">{up.parents.map((p, i) => <Node key={`${p.id}-${i}`} n={p} dir="up" depth={1} base={base} />)}</ul> : <p className="text-sm text-muted">Insumo de origen.</p>}
