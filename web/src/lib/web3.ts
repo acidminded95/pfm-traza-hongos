@@ -61,6 +61,7 @@ export function humanError(e: unknown): string {
     BatchNotFound: "Ese lote no existe.",
     CertificateNotFound: "Ese certificado no existe.",
     AlreadyRevoked: "El certificado ya estaba revocado.",
+    LineageTooLarge: "La genealogía del lote es demasiado grande para poder vigilar sus alertas.",
     LengthMismatch: "Cada lote de origen necesita su cantidad.",
     WrongRole: "Ese rol no coincide con el aprobado.",
   };

@@ -63,7 +63,7 @@ abstract contract Base is Test {
 
     /// @dev Insumo del proveedor ya aceptado por la granja.
     function _rawAtFactory(uint256 amount) internal returns (uint256 raw) {
-        raw = _create(producer, "Sustrato de roble", 1000, 0);
+        raw = _create(producer, "Sustrato de encino", 1000, 0);
         _accept(factory, _send(producer, factory, raw, amount));
     }
 }

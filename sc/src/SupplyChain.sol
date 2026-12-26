@@ -81,6 +81,9 @@ contract SupplyChain {
     mapping(uint256 => uint256[]) private _parentIds;
     mapping(uint256 => uint256[]) private _parentAmounts;
     mapping(uint256 => uint256[]) private _childIds;
+    /// @dev Pasos que cuesta recorrer la genealogía entera de un lote (él mismo más cada camino a un
+    ///      antecesor). Se acota al crear el lote para que `recallSource` nunca se quede a medias.
+    mapping(uint256 => uint256) private _lineage;
     mapping(uint256 => Recall) private _recalls;
     mapping(address => uint256[]) private _userTokens;
     mapping(address => mapping(uint256 => bool)) private _hasToken;
@@ -135,6 +138,7 @@ contract SupplyChain {
     error NotModule();
     error TokenRecalled();
     error LengthMismatch();
+    error LineageTooLarge();
     error NotAuthority();
 
     modifier onlyAdmin() {
@@ -216,6 +220,7 @@ contract SupplyChain {
             _parentIds[id].push(parentId);
             _parentAmounts[id].push(0);
             _childIds[parentId].push(id);
+            _setLineage(id);
         }
     }
 
@@ -248,6 +253,7 @@ contract SupplyChain {
             _parentAmounts[id].push(amounts[i]);
             _childIds[parentIds[i]].push(id);
         }
+        _setLineage(id);
         emit InputsConsumed(id, parentIds, amounts);
     }
 
@@ -308,8 +314,10 @@ contract SupplyChain {
     }
 
     /// @notice El receptor acepta una transferencia pendiente y recibe las unidades.
+    /// @dev Si el lote se retiró mientras viajaba solo se puede rechazar.
     function acceptTransfer(uint256 transferId) public onlyApproved {
         Transfer storage tr = _pendingFor(transferId);
+        if (isRecalled(tr.tokenId)) revert TokenRecalled();
         tr.status = TransferStatus.Accepted;
         tokens[tr.tokenId].balance[tr.to] += tr.amount;
         _track(tr.to, tr.tokenId);
@@ -371,17 +379,16 @@ contract SupplyChain {
     }
 
     /// @notice Lote con la alerta que afecta a `tokenId` (él mismo o un antecesor); 0 si ninguno.
+    /// @dev Recorre siempre la genealogía completa: `_setLineage` impide crear lotes que no quepan.
     function recallSource(uint256 tokenId) public view returns (uint256) {
         uint256[] memory stack = new uint256[](MAX_WALK);
         uint256 top;
-        uint256 seen;
         stack[top++] = tokenId;
-        while (top > 0 && seen < MAX_WALK) {
+        while (top > 0) {
             uint256 id = stack[--top];
-            seen++;
             if (_recalls[id].active) return id;
             uint256[] storage ps = _parentIds[id];
-            for (uint256 i; i < ps.length && top < MAX_WALK; ++i) stack[top++] = ps[i];
+            for (uint256 i; i < ps.length; ++i) stack[top++] = ps[i];
         }
         return 0;
     }
@@ -417,8 +424,17 @@ contract SupplyChain {
         t.parentId = parentId;
         t.dateCreated = block.timestamp;
         t.balance[creator] = totalSupply;
+        _lineage[id] = 1;
         _track(creator, id);
         emit TokenCreated(id, creator, name, totalSupply);
+    }
+
+    function _setLineage(uint256 id) internal {
+        uint256[] storage ps = _parentIds[id];
+        uint256 total = 1;
+        for (uint256 i; i < ps.length; ++i) total += _lineage[ps[i]];
+        if (total > MAX_WALK) revert LineageTooLarge();
+        _lineage[id] = total;
     }
 
     function _checkParent(uint256 parentId, address who) internal view {

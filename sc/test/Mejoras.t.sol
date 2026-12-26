@@ -31,7 +31,7 @@ contract MejorasTest is Base {
     /// @dev Esporas y sustrato en la granja.
     function _inputs() internal returns (uint256 esporas, uint256 sustrato) {
         esporas = _create(producer, "Jeringa de esporas", 20, 0);
-        sustrato = _create(producer, "Sustrato de roble (kg)", 1000, 0);
+        sustrato = _create(producer, "Sustrato de encino (kg)", 1000, 0);
         _accept(factory, _send(producer, factory, esporas, 5));
         _accept(factory, _send(producer, factory, sustrato, 300));
     }
@@ -99,6 +99,35 @@ contract MejorasTest is Base {
         vm.prank(factory); // la granja no puede retirarla
         vm.expectRevert(SupplyChain.NotAuthority.selector);
         sc.liftRecall(s);
+    }
+
+    /// @dev Una genealogía muy ramificada no puede esconder una alerta: o cabe entera o no se crea.
+    function testRecallCannotBeHiddenByLargeLineage() public {
+        uint256 raw = _rawAtFactory(1000);
+        uint256 last = _derive(factory, "gen 0", 1000, _one(raw), _one(1)); // recorrido 2
+        for (uint256 g; g < 5; ++g) {
+            last = _derive(factory, "gen", 1000, _pair(last, last), _pair(1, 1)); // 5, 11, 23, 47, 95
+        }
+        vm.prank(factory);
+        vm.expectRevert(SupplyChain.LineageTooLarge.selector);
+        sc.createDerivedToken("gen 6", 1, "{}", _pair(last, last), _pair(1, 1));
+        assertFalse(sc.isRecalled(last));
+        vm.prank(authority);
+        sc.recallToken(raw, "Contaminado");
+        assertEq(sc.recallSource(last), raw);
+    }
+
+    function testRecalledInTransitCanOnlyBeRejected() public {
+        uint256 id = _create(producer, "Esporas", 10, 0);
+        uint256 tr = _send(producer, factory, id, 4);
+        vm.prank(authority);
+        sc.recallToken(id, "Contaminado");
+        vm.startPrank(factory);
+        vm.expectRevert(SupplyChain.TokenRecalled.selector);
+        sc.acceptTransfer(tr);
+        sc.rejectTransfer(tr);
+        vm.stopPrank();
+        assertEq(sc.getTokenBalance(id, producer), 10);
     }
 
     function testOnlyAuthorityCanRecall() public {
