@@ -8,6 +8,8 @@ import { TransferList } from "@/components/TransferList";
 import { useLive } from "@/hooks/useLive";
 import { useWallet } from "@/hooks/useWallet";
 import { api } from "@/lib/api";
+import { PageHead } from "@/components/PageHead";
+import { ThreadText } from "@/components/ThreadText";
 import { Card } from "@/components/ui/card";
 
 const ACTIVITY: Record<string, string> = {
@@ -25,7 +27,7 @@ const ACTIVITY: Record<string, string> = {
   CertificateRevoked: "Certificado revocado",
   ActorRegistered: "Actor registrado",
   BatchStatusChanged: "Estado de lote",
-  BatchCreated: "Lote creado (TFM)",
+  BatchCreated: "Lote creado",
 };
 
 export default function Dashboard() {
@@ -47,19 +49,12 @@ function DashboardInner() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-warm">{isAdmin ? "Administrador" : ROLE_LABEL[role as Role]}</p>
-          <h1 className="text-4xl">Panel</h1>
-          {role && NEXT_ROLE[role as Role] && <p className="text-sm text-muted">Envías a: {ROLE_LABEL[NEXT_ROLE[role as Role]!]}</p>}
-        </div>
-        <div className="flex gap-2">
+      <PageHead title="Panel" lead={role && NEXT_ROLE[role as Role] ? `Lo que entra, lo que queda y lo que sale. Tus envíos van a: ${ROLE_LABEL[NEXT_ROLE[role as Role]!].toLowerCase()}.` : "Lo que pasa en la red en este momento."}>
           {canCreate && <Link href="/tokens/create" className="btn-primary">Crear lote</Link>}
           {isAdmin && <Link href="/admin/users" className="btn-ghost">Usuarios ({stats.data?.pendingUsers ?? 0} pendientes)</Link>}
-        </div>
-      </div>
+      </PageHead>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Cifras">
+      <section className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-5" aria-label="Cifras">
         {[
           ["Lotes", stats.data?.tokens],
           ["Transferencias", stats.data?.transfers],
@@ -67,33 +62,33 @@ function DashboardInner() {
           ["Certificados", stats.data?.certificates],
           ["Con alerta", stats.data?.recalled],
         ].map(([k, v]) => (
-          <div key={String(k)} className="card">
-            <p className="text-3xl" style={{ fontFamily: "var(--font-display)" }}>{v ?? "…"}</p>
-            <p className="text-xs text-muted">{k}</p>
+          <div key={String(k)}>
+            <p className="font-display text-[clamp(2.8rem,5vw,4.2rem)] font-bold leading-[1.3]"><ThreadText>{String(v ?? "…")}</ThreadText></p>
+            <p className="font-semibold">{k}</p>
           </div>
         ))}
       </section>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr]">
         <section>
-          <h2 className="mb-3 text-2xl">Mis lotes</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {(mine.data ?? []).map((l) => <TokenCard key={l.id} lot={l} />)}
+          <h2 className="mb-3 text-3xl">Mis lotes</h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {(mine.data ?? []).map((l) => <TokenCard key={l.id} lot={l} balance={l.balance} />)}
           </div>
-          {mine.data?.length === 0 && <p className="text-sm text-muted">Aún no tienes lotes.</p>}
+          {mine.data?.length === 0 && <p className="text-muted">Aún no tienes lotes.</p>}
         </section>
         <section className="space-y-6">
           <Card>
-            <h2 className="mb-2 text-xl">Esperan tu firma</h2>
+            <h2 className="mb-2">Esperan tu firma</h2>
             <TransferList items={pending} me={account} onDone={transfers.reload} empty="Nada pendiente." />
           </Card>
           <Card>
-            <h2 className="mb-2 text-xl">Actividad en la cadena</h2>
-            <ul className="space-y-2 text-sm">
+            <h2 className="mb-2">Actividad en la cadena</h2>
+            <ul className="relative space-y-3 pl-8 before:absolute before:bottom-2 before:left-1.5 before:top-2 before:w-1.5 before:rounded-full before:bg-accent">
               {(activity.data ?? []).map((a) => (
-                <li key={`${a.tx}-${a.name}`} className="flex justify-between gap-2">
-                  <span>{ACTIVITY[a.name] ?? a.name}{"tokenId" in a.args || "batchId" in a.args ? ` · #${String(a.args.tokenId ?? a.args.batchId)}` : ""}</span>
-                  <span className="mono text-xs text-muted">bloque {a.block}</span>
+                <li key={`${a.tx}-${a.name}`}>
+                  {ACTIVITY[a.name] ?? a.name}{"tokenId" in a.args || "batchId" in a.args ? <>, <Link href={`/tokens/${String(a.args.tokenId ?? a.args.batchId)}`} className="mono underline decoration-[var(--lila-3)] underline-offset-4">#{String(a.args.tokenId ?? a.args.batchId)}</Link></> : null}
+                  <span className="block text-sm text-muted">Bloque {a.block}</span>
                 </li>
               ))}
             </ul>

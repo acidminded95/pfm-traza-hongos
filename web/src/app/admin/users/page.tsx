@@ -2,6 +2,7 @@
 // Gestión de usuarios (README): aprobar, rechazar y cancelar roles.
 import { useState } from "react";
 import { Guard } from "@/components/Guard";
+import { PageHead } from "@/components/PageHead";
 import { UserTable } from "@/components/UserTable";
 import { useLive } from "@/hooks/useLive";
 import { api } from "@/lib/api";
@@ -26,16 +27,15 @@ function UsersInner() {
   });
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="flex-1 text-4xl">Usuarios</h1>
-        <Select className="max-w-48" value={filter} onChange={(e) => setFilter(Number(e.target.value))} aria-label="Filtrar por estado">
+      <PageHead title="Usuarios" lead="Aprueba, rechaza o cancela los roles de la red.">
+        <Select className="w-48" value={filter} onChange={(e) => setFilter(Number(e.target.value))} aria-label="Filtrar por estado">
           <option value={-1}>Todos</option>
           <option value={0}>Pendientes</option>
           <option value={1}>Aprobados</option>
           <option value={2}>Rechazados</option>
           <option value={3}>Cancelados</option>
         </Select>
-      </div>
+      </PageHead>
       <Card>
         <UserTable users={(users.data ?? []).filter((u) => filter === -1 || u.status === filter)} onDone={users.reload} />
       </Card>

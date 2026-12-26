@@ -28,6 +28,8 @@ export interface Lot {
   recallSource: number;
   status: number;
   origin: string;
+  /** saldo del titular, solo si la lista se pidió con `holder` */
+  balance?: string;
 }
 export interface LotEvent { id: number; batchId: number; eventType: string; actor: string; actorName?: string; location: string; timestamp: number; metadata: string; txHash: string; lotName?: string }
 export interface Certificate { id: number; batchId: number; certificateType: string; issuer: string; documentHash: string; issuedDate: number; expiryDate: number; status: number; issuerAddress: string; lotName?: string }
@@ -40,7 +42,7 @@ export interface LotDetail extends Lot {
   inheritedEvents: LotEvent[];
   inheritedCertificates: Certificate[];
 }
-export interface TraceNode { id: number; name?: string; amount?: number; recallSource?: number; featuresJson?: Record<string, unknown>; parents?: TraceNode[]; children?: TraceNode[] }
+export interface TraceNode { id: number; name?: string; amount?: number; totalSupply?: number; recallSource?: number; featuresJson?: Record<string, unknown>; parents?: TraceNode[]; children?: TraceNode[] }
 export interface Stats { tokens: number; transfers: number; pendingTransfers: number; users: number; pendingUsers: number; events: number; certificates: number; recalled: number; readings: number; lastBlock: number }
 export interface Summary { [sensor: string]: { min: number; max: number; avg: number; n: number; unit: string; fuera: number } }
 export interface Reading { batchId: number; stage: string; sensor: string; value: number; unit: string; timestamp: number }

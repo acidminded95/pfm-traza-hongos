@@ -44,11 +44,11 @@ function ActionButton({ a }: { a: Action }) {
   const p = prepare(a);
   if (!p) return null;
   return (
-    <div className="mt-2 rounded-lg border border-line p-2">
-      <p className="text-xs text-muted">{a.summary}</p>
+    <div className="mt-3 rounded-lg bg-surface p-3">
+      <p>{a.summary}</p>
       {/* lo que se firma de verdad, no solo el resumen del modelo */}
-      <p className="mono mt-1 break-all text-[11px]">{p.text}</p>
-      <Button className="mt-2 text-xs" disabled={!account || tx.status === "signing" || tx.status === "mining" || tx.status === "done"} onClick={() => void tx.run(p.send)}>
+      <p className="mono mt-1 break-all text-muted">{p.text}</p>
+      <Button className="mt-2" disabled={!account || tx.status === "signing" || tx.status === "mining" || tx.status === "done"} onClick={() => void tx.run(p.send)}>
         {account ? "Firmar en MetaMask" : "Conecta tu cartera"}
       </Button>
       <TxStatus tx={tx} />
@@ -84,32 +84,32 @@ export function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-[1000]">
+    <div className="fixed bottom-[84px] right-4 z-[1000] min-[720px]:bottom-5 min-[720px]:right-5">
       {open && (
-        <section aria-label="Asistente" className="mb-3 flex h-[28rem] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-xl border border-line bg-surface shadow-2xl" data-testid="chat">
-          <h2 className="border-b border-line px-4 py-3 text-lg">Pregunta al micelio</h2>
-          <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
+        <section aria-label="Asistente" className="mb-3 flex h-[min(34rem,calc(100dvh-14rem))] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border-2 border-[var(--lila-3)] bg-surface" data-testid="chat">
+          <h2 className="border-b-2 border-raised px-5 py-3.5">Pregunta al micelio</h2>
+          <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
             {msgs.length === 0 &&
               ["¿De dónde viene el lote 17?", "¿Hay alertas sanitarias?", "Resume la red"].map((q) => (
-                <button key={q} className="block w-full rounded-lg border border-line px-3 py-2 text-left hover:border-accent" onClick={() => void ask(q)}>{q}</button>
+                <button key={q} className="btn-ghost" onClick={() => void ask(q)}>{q}</button>
               ))}
             {msgs.map((m, i) => (
-              <div key={i} className={m.role === "user" ? "ml-8 rounded-lg bg-raised p-3" : "mr-4"}>
+              <div key={i} className={m.role === "user" ? "ml-auto w-fit max-w-[85%] rounded-[24px] rounded-br-md bg-accent px-4 py-2.5 font-semibold text-bg" : "mr-6 w-fit rounded-[24px] rounded-tl-md bg-raised px-4 py-3"}>
                 <p className="whitespace-pre-wrap">{m.content}</p>
                 {m.actions?.map((a, j) => <ActionButton key={j} a={a} />)}
-                {m.model && <p className="mono mt-1 text-[10px] text-muted">{m.model}</p>}
+                {m.model && <p className="mt-1.5 text-sm text-muted">{m.model}</p>}
               </div>
             ))}
             {busy && <p className="text-muted">Consultando la red…</p>}
             <div ref={end} />
           </div>
-          <form className="flex gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
+          <form className="flex gap-2 border-t-2 border-raised p-3" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
             <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe tu pregunta" aria-label="Pregunta" />
             <Button disabled={busy || !text.trim()}>Enviar</Button>
           </form>
         </section>
       )}
-      <Button className="float-right rounded-full px-5 py-3 shadow-lg" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="chat-toggle">
+      <Button className="float-right border-[3px] border-[#2d1238]" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="chat-toggle">
         {open ? "Cerrar" : "Asistente"}
       </Button>
     </div>

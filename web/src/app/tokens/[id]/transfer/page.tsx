@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { NEXT_ROLE, ROLE_LABEL, UserStatus, type Role } from "@/contracts/config";
 import { Guard } from "@/components/Guard";
+import { PageHead } from "@/components/PageHead";
 import { TxStatus } from "@/components/TxStatus";
 import { useLive } from "@/hooks/useLive";
 import { useTx, useWallet } from "@/hooks/useWallet";
@@ -43,8 +44,7 @@ function TransferInner() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 className="text-4xl">Transferir</h1>
-      <p className="text-muted">{lot.data ? `Lote #${lot.data.id} · ${lot.data.name}` : "…"} · tu saldo: <b className="text-ink" data-testid="balance">{bal.toString()}</b></p>
+      <PageHead title="Transferir" lead={<>{lot.data ? `Lote #${lot.data.id}, ${lot.data.name}` : "…"}. Tu saldo: <b className="text-ink" data-testid="balance">{bal.toString()}</b></>} />
       <Card className="space-y-4">
         <div>
           <Label htmlFor="to">Destinatario ({target ? ROLE_LABEL[target] : "—"})</Label>
@@ -52,7 +52,7 @@ function TransferInner() {
             <option value="">Elige…</option>
             {recipients.map((u) => <option key={u.userAddress} value={u.userAddress}>{nameOf(u.userAddress) ?? "Sin nombre"} · {short(u.userAddress)}</option>)}
           </Select>
-          <input className="input mono mt-2 text-xs" placeholder="o pega una dirección 0x…" value={to} onChange={(e) => setTo(e.target.value.trim())} aria-label="Dirección del destinatario" />
+          <input className="input mono mt-2" placeholder="o pega una dirección 0x…" value={to} onChange={(e) => setTo(e.target.value.trim())} aria-label="Dirección del destinatario" />
         </div>
         <div>
           <Label htmlFor="amount">Cantidad</Label>
@@ -61,7 +61,7 @@ function TransferInner() {
             <Button variant="ghost" onClick={() => setAmount(bal.toString())}>Todo</Button>
           </div>
         </div>
-        {error && <p className="text-sm text-danger">{error}</p>}
+        {error && <p className="font-semibold text-danger">{error}</p>}
         <Button className="w-full"
           disabled={Boolean(error) || !/^0x[0-9a-fA-F]{40}$/.test(to) || amt === 0n || tx.status === "signing" || tx.status === "mining"}
           onClick={async () => { if (await tx.run(() => web3.transfer(to, BigInt(id), amt))) router.push("/transfers"); }}

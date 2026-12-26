@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Guard } from "@/components/Guard";
+import { StateArt } from "@/components/Art";
+import { PageHead } from "@/components/PageHead";
 import { TokenCard } from "@/components/TokenCard";
 import { useLive } from "@/hooks/useLive";
 import { useWallet } from "@/hooks/useWallet";
@@ -25,22 +27,28 @@ function TokensInner() {
   const canCreate = role === "Producer" || role === "Factory" || role === "Retailer";
   return (
     <div className="space-y-6">
+      <PageHead title="Lotes" lead="Abre un lote para ver su historia, transferirlo o registrar evidencias.">
+        {canCreate && <Link href="/tokens/create" className="btn-primary">Crear lote</Link>}
+      </PageHead>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="flex-1 text-4xl">Lotes</h1>
         <input className="input max-w-xs" placeholder="Buscar: reishi, sustrato…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar lotes" />
-        <div className="flex rounded-lg border border-line p-1 text-sm">
+        <div className="flex gap-2" role="group" aria-label="Qué lotes">
           {(["mine", "all"] as const).map((s) => (
-            <button key={s} className={`rounded-md px-3 py-1 ${scope === s ? "bg-raised text-ink" : "text-muted"}`} onClick={() => setScope(s)}>
+            <button key={s} className="chip" aria-pressed={scope === s} onClick={() => setScope(s)}>
               {s === "mine" ? "Míos" : "Toda la red"}
             </button>
           ))}
         </div>
-        {canCreate && <Link href="/tokens/create" className="btn-primary">Crear lote</Link>}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {(lots.data ?? []).map((l) => <TokenCard key={l.id} lot={l} />)}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {(lots.data ?? []).map((l) => <TokenCard key={l.id} lot={l} balance={l.balance} />)}
       </div>
-      {lots.data?.length === 0 && <p className="text-muted">No hay lotes que mostrar.</p>}
+      {lots.data?.length === 0 && (
+        <div className="py-6 text-center">
+          <StateArt name="vacia" />
+          <p className="mt-3">{q ? "Ningún lote coincide. Prueba con otro nombre." : "No hay lotes que mostrar."}</p>
+        </div>
+      )}
     </div>
   );
 }

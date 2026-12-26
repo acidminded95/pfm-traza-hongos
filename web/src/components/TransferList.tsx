@@ -5,11 +5,16 @@ import { TransferStatus } from "@/contracts/config";
 import { useTx } from "@/hooks/useWallet";
 import { short, type Transfer } from "@/lib/api";
 import { web3 } from "@/lib/web3";
+import { date, num } from "@/lib/format";
+import { threadWidth } from "@/lib/geometry";
+import { Thread } from "./Thread";
 import { TxStatus } from "./TxStatus";
 import { Button } from "@/components/ui/button";
 
 const LABEL = ["Pendiente", "Aceptada", "Rechazada"];
-const COLOR = ["border-warm/60 text-warm", "border-ok/60 text-ok", "border-danger/60 text-danger"];
+const COLOR = ["", "pill-ok", "pill-no"];
+const TONE = ["light", "ok", "no"] as const;
+const REACH = [0.5, 1, 0.12]; // pendiente a medio camino; rechazada, de vuelta
 
 export function TransferRow({ t, me, onDone }: { t: Transfer; me?: string | null; onDone?: () => void }) {
   const tx = useTx();
@@ -18,29 +23,31 @@ export function TransferRow({ t, me, onDone }: { t: Transfer; me?: string | null
     if (await tx.run(fn)) onDone?.();
   };
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b border-line py-3 last:border-0" data-testid={`transfer-${t.id}`}>
-      <span className="mono w-10 text-xs text-muted">#{t.id}</span>
-      <div className="min-w-0 flex-1">
-        <Link href={`/tokens/${t.tokenId}`} className="block truncate hover:text-accent">
-          {t.amount} × {t.tokenName ?? `lote #${t.tokenId}`}
-        </Link>
-        <span className="text-xs text-muted">
-          {t.fromName ?? short(t.from)} → {t.toName ?? short(t.to)} · {new Date(t.dateCreated * 1000).toLocaleDateString("es-MX")}
-        </span>
+    <li data-testid={`transfer-${t.id}`}>
+      <div className="grid grid-cols-[minmax(0,auto)_minmax(44px,1fr)_minmax(0,auto)] items-center gap-3 font-semibold leading-snug">
+        <span>{t.fromName ?? short(t.from)}</span>
+        <Thread className="h-9" track to={REACH[t.status]} tone={TONE[t.status]} width={Math.min(13, threadWidth(t.amount) + 1)} pulse={t.status === TransferStatus.Pending} flip={t.id % 2 === 1} />
+        <span>{t.toName ?? short(t.to)}</span>
       </div>
-      <span className={`pill ${COLOR[t.status]}`}>{LABEL[t.status]}</span>
-      {incoming && t.status === TransferStatus.Pending && (
-        <span className="flex gap-2">
-          <Button onClick={() => act(() => web3.acceptTransfer(BigInt(t.id)))} data-testid={`accept-${t.id}`}>Aceptar</Button>
-          <Button variant="danger" onClick={() => act(() => web3.rejectTransfer(BigInt(t.id)))} data-testid={`reject-${t.id}`}>Rechazar</Button>
-        </span>
-      )}
-      <div className="w-full empty:hidden"><TxStatus tx={tx} /></div>
+      <p className="mt-1 text-muted">
+        <Link href={`/tokens/${t.tokenId}`} className="text-ink underline decoration-[var(--lila-3)] underline-offset-4 hover:decoration-current">{num(t.amount)} × {t.tokenName ?? `lote #${t.tokenId}`}</Link>, {date(t.dateCreated)}
+      </p>
+      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+        {incoming && t.status === TransferStatus.Pending ? (
+          <>
+            <Button onClick={() => act(() => web3.acceptTransfer(BigInt(t.id)))} data-testid={`accept-${t.id}`}>Aceptar</Button>
+            <Button variant="ghost" onClick={() => act(() => web3.rejectTransfer(BigInt(t.id)))} data-testid={`reject-${t.id}`}>Rechazar</Button>
+          </>
+        ) : (
+          <span className={`pill ${COLOR[t.status]}`}>{LABEL[t.status]}</span>
+        )}
+      </div>
+      <TxStatus tx={tx} />
     </li>
   );
 }
 
 export function TransferList({ items, me, onDone, empty = "Sin transferencias." }: { items: Transfer[]; me?: string | null; onDone?: () => void; empty?: string }) {
-  if (!items.length) return <p className="text-sm text-muted">{empty}</p>;
-  return <ul>{items.map((t) => <TransferRow key={t.id} t={t} me={me} onDone={onDone} />)}</ul>;
+  if (!items.length) return <p className="text-muted">{empty}</p>;
+  return <ul className="rows">{items.map((t) => <TransferRow key={t.id} t={t} me={me} onDone={onDone} />)}</ul>;
 }
