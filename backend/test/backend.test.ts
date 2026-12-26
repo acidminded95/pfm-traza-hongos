@@ -57,6 +57,7 @@ describe("API sin cadena", () => {
     dir = mkdtempSync(join(tmpdir(), "micelio-"));
     const db = new Db(dir);
     db.put("tokens", 1, { id: 1, name: "Esporas de Reishi", creator: "0xabc", totalSupply: 10, parents: [], children: [2], recallSource: 0 });
+    db.put("events", 1, { id: 1, batchId: 1, eventType: "control", actor: "0xabc", timestamp: 5, metadata: "{}" }, 1);
     db.put("tokens", 2, { id: 2, name: "Bolsas inoculadas", creator: "0xdef", totalSupply: 5, parents: [{ id: 1, amount: 2 }], children: [], recallSource: 1 });
     server = createApp(db, new FileStore(dir));
     await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
@@ -76,6 +77,8 @@ describe("API sin cadena", () => {
   test("detalle y genealogía", async () => {
     const t = await (await fetch(base + "/api/tokens/2")).json();
     assert.equal(t.parents[0].name, "Esporas de Reishi");
+    assert.equal(t.events.length, 0);
+    assert.equal(t.inheritedEvents[0].lotName, "Esporas de Reishi");
     const tr = await (await fetch(base + "/api/trace/2")).json();
     assert.equal(tr.up.parents[0].id, 1);
     assert.equal(tr.up.parents[0].amount, 2);

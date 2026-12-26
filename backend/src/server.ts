@@ -25,12 +25,31 @@ export function buildApi(db: Db, files: FileStore) {
   const roleOf = (addr: string) => db.jsons<{ role: string; status: number }>("SELECT json FROM users WHERE address = ?", addr.toLowerCase())[0];
   const token = (id: number) => db.jsons("SELECT json FROM tokens WHERE id = ?", id)[0] ?? null;
 
+  /** Ids de todos los antepasados, sin repetir y con tope de nodos. */
+  function ancestors(id: number): number[] {
+    const seen = new Set<number>();
+    const queue = [id];
+    while (queue.length && seen.size < 200) {
+      for (const p of (token(queue.shift()!)?.parents as { id: number }[] | undefined) ?? []) {
+        if (p.id !== id && !seen.has(p.id)) {
+          seen.add(p.id);
+          queue.push(p.id);
+        }
+      }
+    }
+    return [...seen];
+  }
+
   function tokenDetail(id: number): Json | null {
     const t = token(id);
     if (!t) return null;
     const n = names();
     const withName = (x: { id: number; amount?: number }) => ({ ...x, name: token(x.id)?.name });
-    const events = db.jsons("SELECT json FROM events WHERE batch = ? ORDER BY id", id).map((e) => ({ ...e, actorName: n.get(String(e.actor).toLowerCase()) }));
+    const eventsOf = (b: number) => db.jsons("SELECT json FROM events WHERE batch = ? ORDER BY id", b).map((e) => ({ ...e, actorName: n.get(String(e.actor).toLowerCase()) }) as Json);
+    const events = eventsOf(id);
+    // historia heredada: lo que les pasó a los lotes de los que procede (cultivo, secado, insumos)
+    const inherited = ancestors(id).map((a) => ({ id: a, name: token(a)?.name }));
+    const withLot = (rows: Json[], a: { id: number; name: unknown }) => rows.map((r) => ({ ...r, lotName: a.name }));
     return {
       ...t,
       creatorName: n.get(String(t.creator).toLowerCase()),
@@ -40,7 +59,11 @@ export function buildApi(db: Db, files: FileStore) {
       balances: db
         .all<{ address: string; amount: string }>("SELECT address, amount FROM balances WHERE token = ? AND amount != '0'", id)
         .map((b) => ({ ...b, name: n.get(b.address), role: roleOf(b.address)?.role })),
-      transfers: db.jsons("SELECT json FROM transfers WHERE token = ? ORDER BY id", id),
+      transfers: db
+        .jsons("SELECT json FROM transfers WHERE token = ? ORDER BY id", id)
+        .map((x) => ({ ...x, tokenName: t.name, fromName: n.get(String(x.from).toLowerCase()), toName: n.get(String(x.to).toLowerCase()) })),
+      inheritedEvents: inherited.flatMap((a) => withLot(eventsOf(a.id), a)).sort((a, b) => Number((a as Json).timestamp) - Number((b as Json).timestamp)),
+      inheritedCertificates: inherited.flatMap((a) => withLot(db.jsons("SELECT json FROM certificates WHERE batch = ? ORDER BY id", a.id), a)),
       events,
       certificates: db.jsons("SELECT json FROM certificates WHERE batch = ? ORDER BY id", id),
     };

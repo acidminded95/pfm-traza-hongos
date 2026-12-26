@@ -1,0 +1,150 @@
+"use client";
+// Crear lote (README). Proveedor: insumo de origen (parentId 0). Granja y distribuidor: lote derivado,
+// ya sea a la manera del README (un padre, sin consumir) o con balance de masas (varios padres, consume).
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { Guard } from "@/components/Guard";
+import { FileDrop } from "@/components/FileDrop";
+import { TxStatus } from "@/components/TxStatus";
+import { useLive } from "@/hooks/useLive";
+import { useTx, useWallet } from "@/hooks/useWallet";
+import { api } from "@/lib/api";
+import { web3 } from "@/lib/web3";
+
+export default function CreateToken() {
+  return (
+    <Guard>
+      <CreateInner />
+    </Guard>
+  );
+}
+
+const UNITS = ["ud", "kg", "g", "jeringas", "bolsas", "kits", "frascos", "tarros", "bandejas"];
+
+function CreateInner() {
+  const { account, role } = useWallet();
+  const router = useRouter();
+  const tx = useTx();
+  const isProducer = role === "Producer";
+  const [name, setName] = useState("");
+  const [supply, setSupply] = useState("");
+  const [unit, setUnit] = useState("ud");
+  const [species, setSpecies] = useState("");
+  const [extra, setExtra] = useState<{ k: string; v: string }[]>([{ k: "", v: "" }]);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [mode, setMode] = useState<"derived" | "simple">("derived");
+  const [picked, setPicked] = useState<Record<number, string>>({});
+  const mine = useLive(() => api.lots({ holder: account! }), [account]);
+  const balances = useLive(async () => {
+    const lots = await api.lots({ holder: account! });
+    const out: Record<number, bigint> = {};
+    await Promise.all(lots.map(async (l) => (out[l.id] = await web3.getTokenBalance(BigInt(l.id), account!))));
+    return out;
+  }, [account]);
+
+  const featuresJson = useMemo(() => {
+    const f: Record<string, unknown> = { unit, kind: isProducer ? "insumo" : "derivado" };
+    if (species) f.species = species;
+    if (photo) f.photo = photo;
+    for (const { k, v } of extra) if (k.trim()) f[k.trim()] = v;
+    return JSON.stringify(f);
+  }, [unit, species, photo, extra, isProducer]);
+
+  const parents = Object.entries(picked).filter(([, v]) => Number(v) > 0).map(([id, v]) => [BigInt(id), BigInt(v)] as const);
+  const valid = name.trim() && Number(supply) > 0 && (isProducer || parents.length > 0);
+
+  if (role !== "Producer" && role !== "Factory" && role !== "Retailer") return <p className="card text-muted">Tu rol no crea lotes.</p>;
+
+  const submit = async () => {
+    const ok = await tx.run(() =>
+      isProducer
+        ? web3.createToken(name, BigInt(supply), featuresJson, 0n)
+        : mode === "simple"
+          ? web3.createToken(name, BigInt(supply), featuresJson, parents[0][0])
+          : web3.createDerivedToken(name, BigInt(supply), featuresJson, parents.map((p) => p[0]), parents.map((p) => p[1])),
+    );
+    if (ok) router.push("/tokens");
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <h1 className="text-4xl">{isProducer ? "Nuevo insumo" : "Nuevo lote derivado"}</h1>
+      <div className="card grid gap-4 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <label className="label" htmlFor="name">Nombre</label>
+          <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={isProducer ? "Jeringas de esporas de Reishi" : "Cápsulas de Melena de león 500 mg"} />
+        </div>
+        <div>
+          <label className="label" htmlFor="supply">Cantidad</label>
+          <input id="supply" className="input mono" inputMode="numeric" value={supply} onChange={(e) => setSupply(e.target.value.replace(/\D/g, ""))} />
+        </div>
+        <div>
+          <label className="label" htmlFor="unit">Unidad</label>
+          <select id="unit" className="input" value={unit} onChange={(e) => setUnit(e.target.value)}>
+            {UNITS.map((u) => <option key={u}>{u}</option>)}
+          </select>
+        </div>
+        <div className="md:col-span-2">
+          <label className="label" htmlFor="species">Especie (opcional)</label>
+          <input id="species" className="input italic" value={species} onChange={(e) => setSpecies(e.target.value)} placeholder="Ganoderma lucidum" />
+        </div>
+        <div className="md:col-span-2">
+          <span className="label">Características (se guardan como JSON)</span>
+          {extra.map((row, i) => (
+            <div key={i} className="mb-2 flex gap-2">
+              <input className="input" placeholder="clave" value={row.k} onChange={(e) => setExtra(extra.map((r, j) => (j === i ? { ...r, k: e.target.value } : r)))} aria-label={`Clave ${i + 1}`} />
+              <input className="input" placeholder="valor" value={row.v} onChange={(e) => setExtra(extra.map((r, j) => (j === i ? { ...r, v: e.target.value } : r)))} aria-label={`Valor ${i + 1}`} />
+            </div>
+          ))}
+          <button type="button" className="text-sm text-accent" onClick={() => setExtra([...extra, { k: "", v: "" }])}>+ Añadir característica</button>
+        </div>
+        <div className="md:col-span-2">
+          <span className="label">Foto del lote</span>
+          <FileDrop onUploaded={(f) => setPhoto(f.cid)} accept="image/*" />
+        </div>
+      </div>
+
+      {!isProducer && (
+        <div className="card space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="flex-1 text-xl">Lotes de origen</h2>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={mode === "derived"} onChange={(e) => setMode(e.target.checked ? "derived" : "simple")} />
+              Consumir cantidades (balance de masas)
+            </label>
+          </div>
+          <p className="text-xs text-muted">
+            {mode === "derived" ? "Indica cuánto de cada lote se usa: se descuenta de tu saldo y queda enlazado en la genealogía." : "Modo del README: un solo lote padre, sin descontar saldo."}
+          </p>
+          <ul className="divide-y divide-line">
+            {(mine.data ?? []).map((l) => {
+              const bal = balances.data?.[l.id];
+              const blocked = l.recallSource > 0;
+              return (
+                <li key={l.id} className="flex items-center gap-3 py-2">
+                  <span className="mono w-10 text-xs text-muted">#{l.id}</span>
+                  <span className="flex-1 text-sm">{l.name} {blocked && <span className="text-danger">(alerta)</span>}</span>
+                  <span className="mono text-xs text-muted">saldo {bal?.toString() ?? "…"}</span>
+                  {mode === "derived" ? (
+                    <input className="input mono w-28" inputMode="numeric" disabled={blocked} placeholder="0" value={picked[l.id] ?? ""} onChange={(e) => setPicked({ ...picked, [l.id]: e.target.value.replace(/\D/g, "") })} aria-label={`Cantidad del lote ${l.id}`} />
+                  ) : (
+                    <input type="radio" name="parent" disabled={blocked} checked={Boolean(picked[l.id])} onChange={() => setPicked({ [l.id]: "1" })} aria-label={`Usar lote ${l.id}`} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      <details className="text-xs text-muted">
+        <summary>JSON de características</summary>
+        <pre className="mono mt-2 overflow-auto rounded-lg bg-raised p-3">{featuresJson}</pre>
+      </details>
+      <button className="btn-primary" disabled={!valid || tx.status === "signing" || tx.status === "mining"} onClick={submit} data-testid="create-submit">
+        Crear lote
+      </button>
+      <TxStatus tx={tx} />
+    </div>
+  );
+}

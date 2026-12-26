@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Fichas de diseño. La identidad elegida entre los tres bocetos se aplica cambiando solo este bloque
+   (colores y tipografías); los componentes usan siempre estas variables. */
+@theme {
+  --color-bg: #0f1410;
+  --color-surface: #161d17;
+  --color-raised: #1d261e;
+  --color-line: #2c372d;
+  --color-ink: #efe8d8;
+  --color-muted: #a3ad97;
+  --color-accent: #c8e39a;
+  --color-accent-ink: #101a0c;
+  --color-warm: #d9a35c;
+  --color-danger: #e0735a;
+  --color-ok: #8fcf8a;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-surface p-5;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line text-ink hover:bg-raised;
+  }
+  .btn-danger {
+    @apply btn border border-danger/60 text-danger hover:bg-danger/10;
+  }
+  .input {
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wider text-muted;
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs;
+  }
+}

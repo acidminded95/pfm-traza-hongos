@@ -18,3 +18,4 @@ web/test-results/
 web/playwright-report/
 # Logs de scripts/dev.sh
 .run/
+web/next-env.d.ts
