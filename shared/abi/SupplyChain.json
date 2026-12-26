@@ -1089,6 +1089,11 @@
   },
   {
     "type": "error",
+    "name": "LineageTooLarge",
+    "inputs": []
+  },
+  {
+    "type": "error",
     "name": "NotAdmin",
     "inputs": []
   },
