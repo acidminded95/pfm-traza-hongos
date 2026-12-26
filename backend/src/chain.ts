@@ -15,7 +15,7 @@ export interface Deployment {
   admin: string;
 }
 
-export const deployment: Deployment = JSON.parse(readFileSync(join(shared, "deployment.json"), "utf8"));
+export const deployment: Deployment = JSON.parse(readFileSync(process.env.DEPLOYMENT_FILE ?? join(shared, "deployment.json"), "utf8"));
 export const SC_ABI = JSON.parse(readFileSync(join(shared, "abi/SupplyChain.json"), "utf8"));
 export const FT_ABI = JSON.parse(readFileSync(join(shared, "abi/FoodTraceability.json"), "utf8"));
 

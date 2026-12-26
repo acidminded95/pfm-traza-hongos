@@ -85,6 +85,17 @@ scripts/dev.sh --parar    # para solo los procesos de este proyecto
 
 Con `--grabar` la cadena usa el puerto 8545, el del enunciado. Con `--sin-semilla` arranca vacía.
 
+### Sepolia
+
+```bash
+cast wallet import micelio --interactive   # una vez: guarda la clave cifrada, fuera del repositorio
+scripts/sepolia.sh estimar                 # simula, sin firmar ni gastar
+scripts/sepolia.sh desplegar               # despliega y verifica en Sourcify
+scripts/sepolia.sh abrir                   # backend y web contra Sepolia
+```
+
+El despliegue usa unos 7.5 millones de gas. `SEPOLIA_RPC_URL` permite usar un RPC propio.
+
 ### Cuentas de la demostración
 
 Son las cuentas públicas de Anvil: solo valen en local.
