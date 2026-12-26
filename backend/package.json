@@ -1,0 +1,17 @@
+{
+  "name": "micelio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Indexador, archivos IPFS, lecturas con raíz de Merkle y chat para la trazabilidad de hongos",
+  "scripts": {
+    "start": "node src/server.ts",
+    "seed": "node scripts/seed.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "ethers": "^6.18.0",
+    "multiformats": "^14.0.8"
+  }
+}

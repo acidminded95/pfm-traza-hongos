@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Levanta todo en local: Anvil, contratos, semilla de demo, backend y web. Logs en .run/.
+#   scripts/dev.sh              arranca (Anvil en 8551)
+#   scripts/dev.sh --grabar     usa el 8545 de la red común de MetaMask (para el vídeo)
+#   scripts/dev.sh --sin-semilla  despliega sin datos de ejemplo
+#   scripts/dev.sh --parar      para solo los procesos de este proyecto
+# MetaMask: red http://127.0.0.1:<puerto>, chain ID 31337, símbolo ETH.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT=$PWD
+export PATH=$HOME/.foundry/bin:$HOME/.nvm/versions/node/v24.21.0/bin:$PATH
+mkdir -p .run
+
+PORT_RPC=8551 PORT_API=8711 PORT_WEB=3007
+SEED=1
+for a in "$@"; do
+  case $a in
+    --grabar) PORT_RPC=8545 ;;
+    --sin-semilla) SEED=0 ;;
+  esac
+done
+export CHAIN_ID=31337 RPC_URL="http://127.0.0.1:$PORT_RPC"
+
+stop_port() {
+  for pid in $(ss -ltnpH "sport = :$1" | grep -oP 'pid=\K[0-9]+' | sort -u); do
+    case "$(readlink "/proc/$pid/cwd")" in "$ROOT"*) kill "$pid" 2>/dev/null || true ;; esac
+  done
+}
+for port in 8551 $PORT_API $PORT_WEB; do stop_port "$port"; done
+[ "$PORT_RPC" = 8545 ] && stop_port 8545
+[ "${1:-}" = "--parar" ] && { echo "Parado."; exit 0; }
+if ss -ltnH "sport = :$PORT_RPC" | grep -q .; then
+  echo "El puerto $PORT_RPC está ocupado por otro proyecto. Páralo antes (no lo toco)." >&2; exit 1
+fi
+sleep 1
+
+# Clave 0 de Anvil (pública, solo vale en local) = admin
+ADMIN_PK=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+# génesis 45 días atrás: la semilla avanza el reloj por etapas
+setsid nohup anvil --chain-id "$CHAIN_ID" --port "$PORT_RPC" --timestamp $(( $(date +%s) - 45*86400 )) > .run/anvil.log 2>&1 < /dev/null &
+for _ in $(seq 1 40); do cast chain-id --rpc-url "$RPC_URL" >/dev/null 2>&1 && break; sleep 0.25; done
+
+(cd sc && forge script script/Deploy.s.sol --rpc-url "$RPC_URL" --private-key "$ADMIN_PK" --broadcast --silent)
+node scripts/sync-deployment.mjs "$CHAIN_ID" "$RPC_URL"
+
+rm -rf backend/data
+if [ "$SEED" = 1 ]; then (cd backend && node scripts/seed.ts); fi
+
+(cd backend && PORT=$PORT_API setsid nohup node src/server.ts > "$ROOT/.run/backend.log" 2>&1 < /dev/null &)
+if [ -f web/package.json ]; then
+  (cd web && NEXT_PUBLIC_API_URL="http://127.0.0.1:$PORT_API" setsid nohup npx next dev -p "$PORT_WEB" > "$ROOT/.run/web.log" 2>&1 < /dev/null &)
+fi
+for _ in $(seq 1 40); do curl -sf "http://127.0.0.1:$PORT_API/api/health" >/dev/null && break; sleep 0.5; done
+echo "Listo: RPC $RPC_URL · API http://127.0.0.1:$PORT_API · web http://localhost:$PORT_WEB"

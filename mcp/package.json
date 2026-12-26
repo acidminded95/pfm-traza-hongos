@@ -1,0 +1,18 @@
+{
+  "name": "micelio-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidores MCP: Foundry (anvil, cast, forge, chisel) y consultas de trazabilidad",
+  "scripts": {
+    "foundry": "node src/foundry.ts",
+    "traza": "node src/traza.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ethers": "^6.18.0",
+    "zod": "^4.6.7"
+  }
+}
