@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Guard } from "@/components/Guard";
+import { PageHead } from "@/components/PageHead";
 import { FileDrop } from "@/components/FileDrop";
 import { TxStatus } from "@/components/TxStatus";
 import { useLive } from "@/hooks/useLive";
@@ -72,7 +73,7 @@ function CreateInner() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-4xl">{isProducer ? "Nuevo insumo" : "Nuevo lote derivado"}</h1>
+      <PageHead title={isProducer ? "Nuevo insumo" : "Nuevo lote derivado"} />
       <Card className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="md:col-span-2">
           <Label htmlFor="name">Nombre</Label>
@@ -100,7 +101,7 @@ function CreateInner() {
               <input className="input" placeholder="valor" value={row.v} onChange={(e) => setExtra(extra.map((r, j) => (j === i ? { ...r, v: e.target.value } : r)))} aria-label={`Valor ${i + 1}`} />
             </div>
           ))}
-          <button type="button" className="text-sm text-accent" onClick={() => setExtra([...extra, { k: "", v: "" }])}>+ Añadir característica</button>
+          <button type="button" className="min-h-11 font-semibold text-accent underline underline-offset-4" onClick={() => setExtra([...extra, { k: "", v: "" }])}>+ Añadir característica</button>
         </div>
         <div className="md:col-span-2">
           <span className="label">Foto del lote</span>
@@ -111,24 +112,24 @@ function CreateInner() {
       {!isProducer && (
         <Card className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="flex-1 text-xl">Lotes de origen</h2>
-            <label className="flex items-center gap-2 text-sm">
+            <h2 className="flex-1">Lotes de origen</h2>
+            <label className="flex items-center gap-2">
               <input type="checkbox" checked={mode === "derived"} onChange={(e) => setMode(e.target.checked ? "derived" : "simple")} />
               Consumir cantidades (balance de masas)
             </label>
           </div>
-          <p className="text-xs text-muted">
+          <p className="text-muted">
             {mode === "derived" ? "Indica cuánto de cada lote se usa: se descuenta de tu saldo y queda enlazado en la genealogía." : "Modo del README: un solo lote padre, sin descontar saldo."}
           </p>
-          <ul className="divide-y divide-line">
+          <ul className="rows">
             {(mine.data ?? []).map((l) => {
               const bal = balances.data?.[l.id];
               const blocked = l.recallSource > 0;
               return (
-                <li key={l.id} className="flex items-center gap-3 py-2">
-                  <span className="mono w-10 text-xs text-muted">#{l.id}</span>
-                  <span className="flex-1 text-sm">{l.name} {blocked && <span className="text-danger">(alerta)</span>}</span>
-                  <span className="mono text-xs text-muted">saldo {bal?.toString() ?? "…"}</span>
+                <li key={l.id} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span className="mono w-10 text-muted">#{l.id}</span>
+                  <span className="min-w-[10rem] flex-1 font-semibold">{l.name} {blocked && <span className="text-danger">(con alerta)</span>}</span>
+                  <span className="text-muted">saldo {bal?.toString() ?? "…"}</span>
                   {mode === "derived" ? (
                     <input className="input mono w-28" inputMode="numeric" disabled={blocked} placeholder="0" value={picked[l.id] ?? ""} onChange={(e) => setPicked({ ...picked, [l.id]: e.target.value.replace(/\D/g, "") })} aria-label={`Cantidad del lote ${l.id}`} />
                   ) : (
@@ -141,9 +142,9 @@ function CreateInner() {
         </Card>
       )}
 
-      <details className="text-xs text-muted">
+      <details className="text-muted">
         <summary>JSON de características</summary>
-        <pre className="mono mt-2 overflow-auto rounded-lg bg-raised p-3">{featuresJson}</pre>
+        <pre className="mono mt-2 overflow-auto rounded-lg bg-raised p-4">{featuresJson}</pre>
       </details>
       <Button disabled={!valid || tx.status === "signing" || tx.status === "mining"} onClick={submit} data-testid="create-submit">
         Crear lote

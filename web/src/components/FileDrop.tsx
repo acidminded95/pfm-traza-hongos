@@ -21,10 +21,10 @@ export function FileDrop({ onUploaded, accept = "image/*,application/pdf" }: { o
     }
   };
   return (
-    <label className="flex cursor-pointer items-center gap-4 rounded-lg border border-dashed border-line p-4 hover:border-accent">
+    <label className="flex cursor-pointer items-center gap-4 rounded-lg border-2 border-dashed border-muted p-4 focus-within:border-accent hover:bg-raised">
       <input type="file" accept={accept} className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} />
       {state.preview && <img src={state.preview} alt="" className="h-14 w-14 rounded object-cover" />}
-      <span className="text-sm text-muted">
+      <span className="text-muted">
         {state.busy ? "Subiendo…" : state.cid ? <>CID <span className="mono text-ink">{state.cid.slice(0, 16)}…</span></> : "Elige o arrastra una imagen o PDF"}
         {state.error && <span className="block text-danger">{state.error}</span>}
       </span>

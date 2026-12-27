@@ -1,0 +1,45 @@
+"use client";
+// Tema: por defecto el del sistema; si se elige claro u oscuro, se recuerda. El guion de layout.tsx lo aplica antes de pintar.
+import { useSyncExternalStore } from "react";
+
+export const THEME_KEY = "micelio:theme";
+const OPTIONS = [
+  ["system", "Tema del sistema", <g key="s"><rect x="3" y="4" width="18" height="12" rx="3" /><path d="M8 20h8" /></g>],
+  ["light", "Tema claro", <g key="l"><circle fill="currentColor" cx="12" cy="12" r="3.6" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></g>],
+  ["dark", "Tema oscuro", <path key="d" fill="currentColor" strokeLinejoin="round" d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z" />],
+] as const;
+type Theme = (typeof OPTIONS)[number][0];
+
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
+const current = (): Theme => (document.documentElement.dataset.theme as Theme) ?? "system";
+
+function choose(t: Theme) {
+  const root = document.documentElement;
+  if (t === "system") {
+    delete root.dataset.theme;
+    localStorage.removeItem(THEME_KEY);
+  } else {
+    root.dataset.theme = t;
+    localStorage.setItem(THEME_KEY, t);
+  }
+  root.toggleAttribute("data-dark", t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+  listeners.forEach((l) => l());
+}
+
+export function ThemeSwitch() {
+  const theme = useSyncExternalStore(subscribe, current, () => "system" as Theme);
+  return (
+    <div className="flex flex-none rounded-full bg-raised" role="group" aria-label="Tema">
+      {OPTIONS.map(([id, label, icon]) => (
+        <button key={id} type="button" aria-label={label} title={label} aria-pressed={theme === id} onClick={() => choose(id)}
+          className="grid min-h-11 w-9 place-items-center rounded-full hover:bg-[var(--lila-3)] aria-pressed:bg-ink aria-pressed:text-bg sm:w-10">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">{icon}</svg>
+        </button>
+      ))}
+    </div>
+  );
+}

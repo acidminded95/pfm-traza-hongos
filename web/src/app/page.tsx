@@ -1,15 +1,19 @@
 "use client";
 // Inicio (README): conectar, pedir rol, esperar aprobación o pasar al panel. Además, trazado público.
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ROLES, ROLE_LABEL, UserStatus, type Role } from "@/contracts/config";
 import { useTx, useWallet } from "@/hooks/useWallet";
+import { useLive } from "@/hooks/useLive";
+import { api } from "@/lib/api";
 import { web3 } from "@/lib/web3";
-import { TraceSearch } from "@/components/TraceSearch";
+import { Icon, StateArt, type IconName } from "@/components/Art";
+import { Genealogy } from "@/components/Genealogy";
+import { Hero } from "@/components/Hero";
+import { ThreadText } from "@/components/ThreadText";
 import { TxStatus } from "@/components/TxStatus";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Select } from "@/components/ui/select";
 
 const ROLE_HELP: Record<Role, string> = {
   Producer: "Esporas, sustratos, bolsas de cultivo y material estéril.",
@@ -19,6 +23,8 @@ const ROLE_HELP: Record<Role, string> = {
   Authority: "Certifica lotes y emite alertas sanitarias.",
   Auditor: "Solo lectura: revisa toda la red.",
 };
+
+const ROLE_ICON: Record<Role, IconName> = { Producer: "jeringa", Factory: "inoc", Retailer: "camion", Consumer: "caps", Authority: "escudo", Auditor: "lupa" };
 
 export default function Home() {
   const { account, user, approved, isAdmin, connect, refreshUser } = useWallet();
@@ -31,67 +37,77 @@ export default function Home() {
   }, [account, approved, isAdmin, router]);
 
   const status = user ? Number(user.status) : null;
-  return (
-    <div className="space-y-12">
-      <section className="grid grid-cols-1 gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
-        <div>
-          <h1 className="text-5xl leading-tight md:text-6xl">Del frasco a la espora.</h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">
-            Micelio registra en Ethereum cada lote de hongos gourmet y medicinales: los insumos que lo forman, las condiciones de cada etapa del cultivo, quién lo tuvo y qué certificados lleva.
-          </p>
-          <div className="mt-8">
-            <TraceSearch />
-          </div>
-        </div>
-
-        <Card className="space-y-4" data-testid="onboarding">
-          {!account && (
-            <>
-              <h2 className="text-2xl">Entra en la red</h2>
-              <p className="text-sm text-muted">Conecta tu cartera para operar como proveedor, granja, distribuidor, restaurante o autoridad.</p>
-              <Button className="w-full" onClick={connect}>Conectar MetaMask</Button>
-            </>
-          )}
-          {account && !user && !isAdmin && (
-            <>
-              <h2 className="text-2xl">Solicita tu rol</h2>
-              <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Rol">
-                {ROLES.map((r) => (
-                  <label key={r} className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${role === r ? "border-accent bg-raised" : "border-line"}`}>
-                    <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="mt-1 accent-[var(--color-accent)]" />
-                    <span>
-                      <span className="block text-sm font-medium">{ROLE_LABEL[r]} <span className="mono text-xs text-muted">({r})</span></span>
-                      <span className="text-xs text-muted">{ROLE_HELP[r]}</span>
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <Button className="w-full" disabled={tx.status === "signing" || tx.status === "mining"} onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }} data-testid="request-role">
-                Solicitar rol
-              </Button>
-              <TxStatus tx={tx} />
-            </>
-          )}
-          {account && status === UserStatus.Pending && (
-            <div data-testid="pending">
-              <h2 className="text-2xl">Solicitud enviada</h2>
-              <p className="mt-2 text-sm text-muted">Has pedido el rol <b>{ROLE_LABEL[user!.role as Role]}</b>. El administrador debe aprobarlo; esta página se actualizará sola.</p>
-              <Button variant="ghost" className="mt-4" onClick={() => void refreshUser()}>Comprobar ahora</Button>
-            </div>
-          )}
-          {account && (status === UserStatus.Rejected || status === UserStatus.Canceled) && (
-            <div>
-              <h2 className="text-2xl">Solicitud {status === UserStatus.Rejected ? "rechazada" : "cancelada"}</h2>
-              <p className="mt-2 text-sm text-muted">Puedes pedir otro rol.</p>
-              <Select className="mt-3" value={role} onChange={(e) => setRole(e.target.value as Role)} aria-label="Nuevo rol">
-                {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-              </Select>
-              <Button className="mt-3 w-full" onClick={async () => { if (await tx.run(() => web3.requestUserRole(role))) await refreshUser(); }}>Volver a solicitar</Button>
-              <TxStatus tx={tx} />
-            </div>
-          )}
-        </Card>
-      </section>
+  const busy = tx.status === "signing" || tx.status === "mining";
+  const request = async () => {
+    if (await tx.run(() => web3.requestUserRole(role))) await refreshUser();
+  };
+  const cards = (
+    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Rol">
+      {ROLES.map((r) => (
+        <label key={r} className="flex items-center gap-4 rounded-xl border-[3px] border-[var(--lila-3)] bg-surface p-4 transition hover:border-accent has-checked:border-accent has-checked:bg-raised has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+          <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} className="sr-only" />
+          <Icon name={ROLE_ICON[r]} className="w-16 flex-none" />
+          <span className="min-w-0">
+            <b className="block font-display text-lg leading-snug">{ROLE_LABEL[r]}</b>
+            <span className="text-sm text-muted">{ROLE_HELP[r]}</span>
+          </span>
+        </label>
+      ))}
     </div>
+  );
+  const rejected = status === UserStatus.Rejected || status === UserStatus.Canceled;
+  const onboarding = (
+    <section className={account ? "" : "card grid items-center gap-x-10 gap-y-5 md:grid-cols-[280px_minmax(0,1fr)_auto]"} data-testid="onboarding">
+      {!account && (
+        <>
+          <StateArt name="ok" className="w-full" />
+          <div>
+            <h2 className="text-3xl">Entra en la red</h2>
+            <p className="mt-1 max-w-[52ch] text-muted">Conecta tu cartera para trabajar como proveedor, granja, distribuidor, restaurante o autoridad.</p>
+          </div>
+          <Button onClick={connect}>Conectar MetaMask</Button>
+        </>
+      )}
+      {account && !isAdmin && (!user || rejected) && (
+        <>
+          <h1><ThreadText>{rejected ? "Pide otro rol" : "Solicita tu rol"}</ThreadText></h1>
+          <p className="lead mb-6">{rejected ? `Tu solicitud anterior fue ${status === UserStatus.Rejected ? "rechazada" : "cancelada"}. Puedes pedir otro rol.` : "Dinos qué haces en la cadena. El administrador revisa la solicitud antes de abrirte el panel."}</p>
+          {cards}
+          <Button className="mt-6" disabled={busy} onClick={request} data-testid="request-role">{rejected ? "Volver a solicitar" : "Solicitar rol"}</Button>
+          <TxStatus tx={tx} />
+        </>
+      )}
+      {account && status === UserStatus.Pending && (
+        <div data-testid="pending" className="mx-auto max-w-[560px] py-4 text-center">
+          <StateArt name="pend" />
+          <h1 className="mt-4 text-[clamp(2rem,4vw,2.8rem)]"><ThreadText>Solicitud en revisión</ThreadText></h1>
+          <p className="mx-auto mb-5 mt-2 max-w-[46ch]">Pediste el rol <b>{ROLE_LABEL[user!.role as Role]}</b>. El administrador debe aprobarlo; mientras tanto puedes consultar cualquier lote.</p>
+          <Button variant="ghost" onClick={() => void refreshUser()}>Comprobar ahora</Button>
+        </div>
+      )}
+    </section>
+  );
+  return (
+    <div className="space-y-14">
+      {account && !isAdmin && !approved ? onboarding : (<><Hero />{onboarding}</>)}
+      <Featured />
+    </div>
+  );
+}
+
+/** Un producto terminado de la red, con su genealogía real. */
+function Featured() {
+  const lots = useLive(() => api.lots({ q: "producto" }));
+  const lot = lots.data?.filter((l) => !l.recallSource && l.parents.length > 0).sort((a, b) => a.id - b.id)[0];
+  const id = lot?.id;
+  const trace = useLive(async () => (id ? api.trace(id) : null), [id]);
+  if (!lot || !trace.data) return null;
+  return (
+    <section>
+      <h2 className="text-[clamp(1.9rem,4vw,3rem)]"><ThreadText>De la espora al frasco</ThreadText></h2>
+      <p className="lead mb-6">{lot.name}: todo lo que hizo falta para llegar a él.</p>
+      <Genealogy up={trace.data.up} base="/trace" />
+      <Link href={`/trace/${lot.id}`} className="btn-primary mt-6">Ver la historia completa</Link>
+    </section>
   );
 }

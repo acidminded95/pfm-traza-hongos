@@ -3,21 +3,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { api, meta, short, type LotEvent } from "@/lib/api";
+import { dateTime } from "@/lib/format";
+import { SENSOR, STAGE, unitLabel } from "./Cultivation";
 import { Sparkline } from "./Sparkline";
 
-const STAGE: Record<string, string> = {
-  inoculacion: "Inoculación",
-  incubacion: "Incubación",
-  fructificacion: "Fructificación",
-  cosecha: "Cosecha",
-  secado: "Secado",
-  transporte: "Transporte en frío",
-};
+/** Los tipos se guardan en la cadena sin acentos; aquí se leen bien. */
+const WORDS: Record<string, string> = { contaminacion: "contaminación", inspeccion: "inspección", "humedad-sustrato": "humedad del sustrato" };
+const words = (s: string) => WORDS[s] ?? s.replace(/-/g, " ");
 
 function title(type: string) {
   if (type.startsWith("etapa:")) return STAGE[type.slice(6)] ?? type.slice(6);
-  if (type.startsWith("alerta:")) return `Alerta: ${type.slice(7)}`;
-  if (type.startsWith("control:")) return `Control: ${type.slice(8).replace(/-/g, " ")}`;
+  if (type.startsWith("alerta:")) return `Alerta: ${words(type.slice(7))}`;
+  if (type.startsWith("control:")) return `Control: ${words(type.slice(8))}`;
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 
@@ -37,27 +34,26 @@ function Readings({ root }: { root: string }) {
   const sensors = data ? Object.keys(data.summary) : [];
   return (
     <div className="mt-3">
-      <button className="mono text-xs text-accent" onClick={toggle} aria-expanded={open}>
+      <button className="mono min-h-11 rounded-full bg-raised px-4 hover:bg-line" onClick={toggle} aria-expanded={open}>
         Raíz Merkle {short(root)} {open ? "▴" : "▾"}
       </button>
       {open && data && (
-        <div className="mt-2 space-y-2 rounded-lg bg-raised p-3">
+        <div className="mt-2 space-y-3 rounded-lg bg-raised p-4">
           {sensors.map((s) => {
             const values = data.readings.filter((r) => r.sensor === s).map((r) => r.value);
             const r = data.ranges[s];
             const sum = data.summary[s];
             return (
-              <div key={s} className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="w-24 capitalize text-muted">{s}</span>
-                <Sparkline values={values} min={r?.min} max={r?.max} label={`${s}: ${sum.min}–${sum.max} ${sum.unit}`} />
-                <span className="mono">{sum.avg} {sum.unit}</span>
-                {sum.fuera > 0 && <span className="text-danger">{sum.fuera} fuera de rango</span>}
+              <div key={s} className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[110px_minmax(0,220px)_auto] sm:items-center">
+                <span className="text-muted">{SENSOR[s] ?? s}</span>
+                <Sparkline values={values} min={r?.min} max={r?.max} label={`${SENSOR[s] ?? s}: de ${sum.min} a ${sum.max} ${unitLabel(sum.unit)}`} />
+                <span>media {sum.avg} {unitLabel(sum.unit)}{sum.fuera > 0 && <b className="block text-danger">{sum.fuera} fuera de rango</b>}</span>
               </div>
             );
           })}
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className={data.valid ? "text-ok" : "text-danger"}>{data.valid ? `✓ ${data.readings.length} lecturas coinciden con la raíz registrada en la cadena` : "✗ Las lecturas no coinciden"}</span>
-            <button className="underline" onClick={check}>Probar una lectura al azar</button>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className={`font-semibold ${data.valid ? "text-ok" : "text-danger"}`}>{data.valid ? `✓ ${data.readings.length} lecturas coinciden con la raíz registrada en la cadena` : "✗ Las lecturas no coinciden"}</span>
+            <button className="chip bg-surface" onClick={check}>Probar una lectura al azar</button>
             {proof && <span className="text-muted">{proof}</span>}
           </div>
         </div>
@@ -67,23 +63,23 @@ function Readings({ root }: { root: string }) {
 }
 
 export function Timeline({ events }: { events: LotEvent[] }) {
-  if (!events.length) return <p className="text-sm text-muted">Sin eventos registrados todavía.</p>;
+  if (!events.length) return <p className="text-muted">Sin eventos registrados todavía.</p>;
   return (
-    <ol className="relative space-y-6 border-l border-line pl-6" data-testid="timeline">
+    <ol className="relative space-y-7 pl-9 before:absolute before:bottom-2 before:left-[9px] before:top-2 before:w-1.5 before:rounded-full before:bg-accent" data-testid="timeline">
       {events.map((e) => {
         const m = meta(e);
         const photos = (m.photos as string[] | undefined) ?? [];
         const alert = e.eventType.startsWith("alerta:");
         return (
           <li key={e.id} className="relative">
-            <span className={`absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-bg ${alert ? "bg-danger" : "bg-accent"}`} aria-hidden="true" />
-            <p className="text-xs text-muted">
-              {new Date(e.timestamp * 1000).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })} · {e.actorName ?? short(e.actor)}
+            <span className={`absolute -left-9 top-1 h-6 w-6 rounded-full border-4 border-accent ${alert ? "bg-[var(--coral-luz)]" : "bg-[var(--luz)]"}`} aria-hidden="true" />
+            <p className="text-sm text-muted">
+              {dateTime(e.timestamp)}, {e.actorName ?? short(e.actor)}
             </p>
-            <h4 className={`text-lg ${alert ? "text-danger" : ""}`}>{title(e.eventType)}</h4>
+            <h4 className={`${alert ? "text-danger" : ""}`}>{title(e.eventType)}</h4>
             <p className="text-sm text-muted">{e.location}</p>
-            {e.lotName && <Link href={`/trace/${e.batchId}`} className="text-xs text-warm hover:underline">Lote #{e.batchId} · {e.lotName}</Link>}
-            {typeof m.notes === "string" && m.notes && <p className="mt-1 text-sm">{m.notes}</p>}
+            {e.lotName && <Link href={`/trace/${e.batchId}`} className="text-sm font-semibold underline decoration-[var(--lila-3)] underline-offset-4">Lote #{e.batchId}, {e.lotName}</Link>}
+            {typeof m.notes === "string" && m.notes && <p className="mt-1">{m.notes}</p>}
             {photos.length > 0 && (
               <div className="mt-2 flex gap-2">
                 {photos.map((cid) => (
@@ -94,7 +90,7 @@ export function Timeline({ events }: { events: LotEvent[] }) {
               </div>
             )}
             {typeof m.merkleRoot === "string" && <Readings root={m.merkleRoot} />}
-            {e.txHash && <p className="mono mt-1 text-[10px] text-muted/70">tx {short(e.txHash)}</p>}
+            {e.txHash && <p className="mono mt-1 text-muted">tx {short(e.txHash)}</p>}
           </li>
         );
       })}

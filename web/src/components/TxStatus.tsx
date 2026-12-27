@@ -7,8 +7,8 @@ export function TxStatus({ tx }: { tx: TxState }) {
   const text = { signing: "Firma en MetaMask…", mining: "Esperando al bloque…", done: "Hecho.", error: tx.error }[tx.status];
   const color = tx.status === "error" ? "text-danger" : tx.status === "done" ? "text-ok" : "text-muted";
   return (
-    <p role="status" className={`text-sm ${color}`} data-testid="tx-status">
-      {text} {tx.hash && <span className="mono text-xs opacity-70">{tx.hash.slice(0, 10)}…</span>}
+    <p role="status" className={`mt-2 font-semibold ${color}`} data-testid="tx-status">
+      {text} {tx.hash && <span className="mono">{tx.hash.slice(0, 10)}…</span>}
     </p>
   );
 }

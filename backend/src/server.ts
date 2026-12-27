@@ -184,8 +184,8 @@ export function createApp(db: Db, files: FileStore, indexer?: Indexer) {
           let list = db.jsons("SELECT json FROM tokens ORDER BY id DESC");
           if (q) list = list.filter((t) => JSON.stringify(t).toLowerCase().includes(q));
           if (holder) {
-            const ids = new Set(db.all<{ token: number }>("SELECT token FROM balances WHERE address = ? AND amount != '0'", holder).map((x) => x.token));
-            list = list.filter((t) => ids.has(Number(t.id)));
+            const held = new Map(db.all<{ token: number; amount: string }>("SELECT token, amount FROM balances WHERE address = ? AND amount != '0'", holder).map((x) => [x.token, x.amount]));
+            list = list.filter((t) => held.has(Number(t.id))).map((t) => ({ ...t, balance: held.get(Number(t.id)) }));
           }
           const n = api.names();
           return send(res, 200, list.map((t) => ({ ...t, creatorName: n.get(String(t.creator).toLowerCase()) })));

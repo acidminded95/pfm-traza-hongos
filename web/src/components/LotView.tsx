@@ -1,8 +1,7 @@
 "use client";
 // Vista completa de un lote, usada por /tokens/[id] (con acciones) y por la página pública /trace/[id].
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { BATCH_STATUS } from "@/contracts/config";
+import { BATCH_STATUS, ROLE_LABEL, type Role } from "@/contracts/config";
 import { useLive } from "@/hooks/useLive";
 import { useWallet } from "@/hooks/useWallet";
 import { api, features, meta, short } from "@/lib/api";
@@ -12,16 +11,21 @@ import { AuthorityPanel, EvidenceForm, StatusForm } from "./LotActions";
 import { QrCode } from "./QrCode";
 import { Timeline } from "./Timeline";
 import { TransferList } from "./TransferList";
-import type { Stop } from "./MapView";
+import { Icon, lotIcon, speciesOf } from "./Art";
+import { Cultivation, STAGE } from "./Cultivation";
+import { MapView, type Stop } from "./MapView";
+import { Thread } from "./Thread";
+import { ThreadText } from "./ThreadText";
+import { date, num, unitOf } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 
-const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <div className="h-80 animate-pulse rounded-xl bg-raised" /> });
+const LABEL: Record<string, string> = { dose: "Dosis", lot: "Lote interno", bestBefore: "Consumo preferente", strain: "Cepa", volume: "Volumen", content: "Contenido", size: "Tamaño", filter: "Filtro", humidity: "Humedad", treatment: "Tratamiento", ratio: "Proporción de secado", stage: "Etapa", coldChain: "Cadena de frío", recipe: "Receta" };
 
 export function LotView({ id, actions = true }: { id: string; actions?: boolean }) {
   const { account, role, isAdmin } = useWallet();
   const lot = useLive(() => api.lot(id), [id]);
   const trace = useLive(() => api.trace(id), [id]);
-  if (lot.error) return <Card as="p" className="text-danger">{lot.error === "lote no encontrado" ? `No existe el lote #${id}.` : lot.error}</Card>;
+  if (lot.error) return <Card as="p" className="font-semibold text-danger">{lot.error === "lote no encontrado" ? `No existe el lote #${id}.` : lot.error}</Card>;
   if (!lot.data) return <p className="text-muted">Cargando lote #{id}…</p>;
   const l = lot.data;
   const f = features(l);
@@ -37,88 +41,116 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
   const photo = typeof f.photo === "string" ? f.photo : null;
   const hidden = new Set(["photo", "species", "kind", "unit", "origin"]);
 
-  return (
-    <article className="space-y-8" data-testid="lot-view">
-      {l.recallSource > 0 && (
-        <div role="alert" className="rounded-xl border border-danger/50 bg-danger/10 p-4 text-danger" data-testid="recall-banner">
-          <b>Alerta sanitaria.</b>{" "}
-          {l.recallSource === l.id ? (
-            <>Este lote está retirado: {l.recall.reason}.</>
-          ) : (
-            <>Heredada del <Link className="underline" href={`/tokens/${l.recallSource}`}>lote #{l.recallSource}</Link>, que forma parte de su origen. No se puede transferir ni usar como insumo.</>
-          )}
-        </div>
-      )}
+  const alert = l.recallSource > 0;
+  const own = l.recallSource === l.id;
+  const unit = unitOf({ name: l.name, featuresJson: f });
+  const icon = lotIcon({ name: l.name, featuresJson: f });
+  const staged = history.some((e) => e.eventType.startsWith("etapa:"));
 
-      <header className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_auto]">
-        <div className="flex gap-5">
-          {photo && <img src={api.fileUrl(photo)} alt="" className="hidden h-32 w-44 rounded-xl object-cover sm:block" />}
-          <div>
-            <p className="mono text-sm text-muted">Lote #{l.id} · {BATCH_STATUS[l.status] ?? ""}</p>
-            <h1 className="text-4xl">{l.name}</h1>
-            <p className="mt-1 text-muted">
-              {l.totalSupply} {String(f.unit ?? "pza")} {typeof f.species === "string" && <>· <i>{f.species}</i></>} · creado por {l.creatorName ?? short(l.creator)} el {new Date(l.dateCreated * 1000).toLocaleDateString("es-MX")}
+  return (
+    <article className="space-y-6" data-testid="lot-view">
+      <header className="grid items-start gap-x-10 gap-y-6 pb-2 md:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex flex-col gap-x-7 gap-y-4 sm:flex-row sm:items-start">
+          <Icon name={icon} className="h-28 w-28 flex-none rounded-full bg-surface p-3.5 sm:h-36 sm:w-36 sm:p-4" />
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-2.5"><span className="mono">Lote #{l.id}</span><span className={`pill ${alert ? "pill-no" : ""}`}>{alert ? "Bloqueado" : (BATCH_STATUS[l.status] ?? "")}</span></p>
+            <h1 className="mt-1 text-[clamp(1.9rem,3.6vw,2.9rem)]"><ThreadText>{l.name}</ThreadText></h1>
+            <p className="mt-2 text-lg text-muted">
+              {num(l.totalSupply)} {unit}{typeof f.species === "string" && <> de <i>{f.species}</i></>}. Lo registró {l.creatorName ?? short(l.creator)} el {date(l.dateCreated)}.
             </p>
-            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
               {Object.entries(f).filter(([k]) => !hidden.has(k)).map(([k, v]) => (
-                <div key={k}><dt className="inline text-muted">{k}: </dt><dd className="inline">{String(v)}</dd></div>
+                <div key={k}><dt className="text-sm text-muted">{LABEL[k] ?? k}</dt><dd className="font-semibold">{k === "stage" ? (STAGE[String(v)] ?? String(v)) : String(v)}</dd></div>
               ))}
             </dl>
-            {actions && participant && myBalance !== "0" && l.recallSource === 0 && role !== "Consumer" && (
-              <Link href={`/tokens/${l.id}/transfer`} className="btn-primary mt-4">Transferir (saldo {myBalance})</Link>
+            {actions && participant && myBalance !== "0" && !alert && role !== "Consumer" && (
+              <Link href={`/tokens/${l.id}/transfer`} className="btn-primary mt-5">Transferir (saldo {num(myBalance)})</Link>
             )}
           </div>
         </div>
-        <QrCode id={l.id} />
+        <div className="flex flex-wrap items-start gap-4">
+          {photo && <img src={api.fileUrl(photo)} alt={`Foto del lote ${l.id}`} className="h-40 w-52 rounded-lg object-cover" />}
+          <QrCode id={l.id} />
+        </div>
       </header>
 
+      {alert && (
+        <section role="alert" className="rounded-xl bg-danger-bg p-6 sm:p-8" data-testid="recall-banner">
+          <h2 className="text-2xl text-danger">Alerta sanitaria</h2>
+          <p className="mt-1 max-w-[62ch]">
+            {own ? (
+              <>Este lote está retirado: {l.recall.reason}.</>
+            ) : (
+              <>Heredada del <Link className="font-semibold underline" href={`${actions ? "/tokens" : "/trace"}/${l.recallSource}`}>lote #{l.recallSource}</Link>, que forma parte de su origen. No se puede transferir ni usar como insumo.</>
+            )}
+          </p>
+          <div className="mt-6 grid max-w-3xl items-center text-center sm:grid-cols-[150px_1fr_150px]" aria-hidden="true">
+            <span><Icon name={own ? icon : "paja"} className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Lote #{l.recallSource}</b></span>
+            <span className="my-2 sm:hidden"><Thread className="mx-auto h-14 w-10" vertical tone="no" width={11} to={0.6} track /></span>
+            <span className="-mt-8 hidden sm:block"><Thread className="h-20" tone="no" width={11} to={0.6} track /></span>
+            <span><Icon name="cand" className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Envíos bloqueados</b></span>
+          </div>
+        </section>
+      )}
+
       <Card as="section">
-        <h2 className="mb-4 text-2xl">Genealogía</h2>
-        {trace.data ? <Genealogy up={trace.data.up} down={trace.data.down} base={actions ? "/tokens" : "/trace"} /> : <p className="text-muted">…</p>}
+        <h2 className="mb-1 text-3xl">Genealogía</h2>
+        {trace.data ? <Genealogy up={trace.data.up} down={trace.data.down} base={actions ? "/tokens" : "/trace"} /> : <p className="text-muted">Cargando…</p>}
       </Card>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr]">
-        <section>
-          <h2 className="mb-4 text-2xl">Línea de tiempo</h2>
+      {staged && (
+        <Card as="section">
+          <h2 className="mb-4 text-3xl">Cultivo</h2>
+          <Cultivation events={history} species={speciesOf({ name: l.name, featuresJson: f })} />
+        </Card>
+      )}
+
+      <Card as="section">
+        <h2 className="mb-4 text-3xl">Recorrido</h2>
+        <MapView stops={stops} />
+      </Card>
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <Card as="section">
+          <h2 className="mb-4 text-3xl">Línea de tiempo</h2>
           <Timeline events={history} />
-        </section>
-        <div className="space-y-8">
-          <section>
-            <h2 className="mb-4 text-2xl">Recorrido</h2>
-            <MapView stops={stops} />
-          </section>
+        </Card>
+        <div className="min-w-0 space-y-6">
           <Card as="section">
-            <h2 className="mb-2 text-xl">Certificados</h2>
+            <h2 className="mb-1 text-3xl">Certificados</h2>
             <Certificates items={[...l.certificates, ...l.inheritedCertificates]} />
           </Card>
           <Card as="section">
-            <h2 className="mb-2 text-xl">Quién lo tiene</h2>
-            <ul className="text-sm">
-              {l.balances.map((b) => (
-                <li key={b.address} className="flex justify-between border-b border-line py-1 last:border-0">
-                  <span>{b.name ?? short(b.address)} <span className="text-xs text-muted">{b.role}</span></span>
-                  <span className="mono">{b.amount}</span>
+            <h2 className="mb-1">Quién lo tiene</h2>
+            {l.balances.length === 0 && <p className="text-muted">Nadie: ya se consumió por completo.</p>}
+            <ul className="rows">
+              {l.balances.map((b, i) => (
+                <li key={b.address}>
+                  <p className="flex justify-between gap-4">
+                    <span><b className="font-semibold">{b.name ?? short(b.address)}</b> {b.role && <span className="block text-sm text-muted">{ROLE_LABEL[b.role as Role] ?? b.role}</span>}</span>
+                    <span className="flex-none text-right font-semibold tabular-nums">{num(b.amount)} {unit}</span>
+                  </p>
+                  <Thread className="h-6" track to={Number(b.amount) / Math.max(1, l.totalSupply)} width={11} tone={alert ? "no" : "light"} flip={i % 2 === 1} />
                 </li>
               ))}
             </ul>
           </Card>
+          <Card as="section">
+            <h2 className="mb-1">Transferencias</h2>
+            <TransferList items={l.transfers} me={account} onDone={lot.reload} />
+          </Card>
         </div>
       </div>
 
-      <Card as="section">
-        <h2 className="mb-2 text-xl">Transferencias</h2>
-        <TransferList items={l.transfers} me={account} onDone={lot.reload} />
-      </Card>
-
       {actions && participant && role !== "Consumer" && role !== "Auditor" && (
-        <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
           <Card>
-            <h2 className="mb-3 text-xl">Registrar evidencias</h2>
+            <h2 className="mb-3">Registrar evidencias</h2>
             <EvidenceForm lot={l} />
           </Card>
           <Card className="space-y-6">
             <div>
-              <h2 className="mb-3 text-xl">Estado del lote</h2>
+              <h2 className="mb-3">Estado del lote</h2>
               <StatusForm lot={l} />
             </div>
             {(role === "Authority" || isAdmin) && <AuthorityPanel lot={l} />}

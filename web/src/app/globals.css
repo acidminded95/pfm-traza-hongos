@@ -1,67 +1,357 @@
 @import "tailwindcss";
 
-/* Fichas de diseño. La identidad elegida entre los tres bocetos se aplica cambiando solo este bloque
-   (colores y tipografías); los componentes usan siempre estas variables. */
-@theme {
-  --color-bg: #0f1410;
-  --color-surface: #161d17;
-  --color-raised: #1d261e;
-  --color-line: #2c372d;
-  --color-ink: #efe8d8;
-  --color-muted: #a3ad97;
-  --color-accent: #c8e39a;
-  --color-accent-ink: #101a0c;
-  --color-warm: #d9a35c;
-  --color-danger: #e0735a;
-  --color-ok: #8fcf8a;
-  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, monospace;
+/* Tema «Pulso de luz». Cada color tiene su valor claro y su valor oscuro con light-dark(): sigue al sistema y
+   el selector de la cabecera lo fija con data-theme. Los componentes usan siempre estas variables. */
+:root {
+  color-scheme: light dark;
+  --lila-1: light-dark(#e9dffa, #2a1a37);
+  --lila-2: light-dark(#dacbf5, #372348);
+  --lila-3: light-dark(#c9b5ee, #462e5c);
+  --lila-4: light-dark(#af95e0, #624482);
+  --fondo: light-dark(#f5f0fd, #170d1f);
+  --tarjeta: light-dark(#ffffff, #25172f);
+  --texto: light-dark(#2d1238, #ede1fb);
+  --texto-2: light-dark(#5a4166, #c9b6db);
+  --hilo: light-dark(#5b2a9e, #b78ff6);
+  --luz: light-dark(#f7ae0a, #ffe480);
+  --accion: #ffd65c;
+  --musgo: light-dark(#435f1c, #b9d37d);
+  --musgo-f: light-dark(#e3eccd, #2e3a1c);
+  --musgo-luz: light-dark(#86aa36, #b9d37d);
+  --coral: light-dark(#ae2f1c, #ffa08d);
+  --coral-f: light-dark(#ffe1da, #4b2023);
+  --coral-luz: light-dark(#ee5d43, #ff7f68);
+  /* especies */
+  --sombrero: light-dark(#8c2f55, #c35e86);
+  --carne: light-dark(#fff1d6, #f7e6c6);
+  --carne-2: light-dark(#e5c594, #cfae82);
+  --laca-1: light-dark(#5f1a31, #7a2742);
+  --laca-2: light-dark(#8f2e3f, #a63a4b);
+  --laca-3: light-dark(#bf5434, #d0673f);
+  --laca-4: light-dark(#f0ae3c, #f5be55);
+  --cafe-1: light-dark(#5b3626, #7b4d36);
+  --cafe-2: light-dark(#7f4f35, #a06a49);
+  --cafe-3: light-dark(#d5ae82, #e2c09a);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
-html {
-  background: var(--color-bg);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+@theme inline {
+  --color-bg: var(--fondo);
+  --color-surface: var(--tarjeta);
+  --color-raised: var(--lila-1);
+  --color-line: var(--lila-2);
+  --color-ink: var(--texto);
+  --color-muted: var(--texto-2);
+  --color-accent: var(--hilo);
+  --color-danger: var(--coral);
+  --color-danger-bg: var(--coral-f);
+  --color-ok: var(--musgo);
+  --color-ok-bg: var(--musgo-f);
+  --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Varela Round", Nunito, Quicksand, "Segoe UI", sans-serif;
+  --font-sans: Seravek, "Segoe UI", "Noto Sans", Ubuntu, "Open Sans", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  /* nada de letra pequeña: el paso menor es de 14 px */
+  --text-xs: 0.9rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font: 400 1.0625rem/1.55 var(--font-sans);
+  overflow-x: clip;
 }
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  word-spacing: 0.14em;
+}
+h2 {
+  font-size: 1.45rem;
+}
+h3,
+h4 {
+  font-size: 1.2rem;
+}
+button,
+[role="button"],
+summary,
+select,
+label:has(input) {
+  cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 3px solid var(--hilo);
+  outline-offset: 3px;
+  border-radius: 14px;
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2 text-center font-semibold transition active:scale-[.97] disabled:cursor-not-allowed disabled:bg-raised disabled:text-muted disabled:active:scale-100;
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border border-line bg-surface p-5;
+    @apply min-w-0 rounded-xl bg-surface p-5 sm:p-6;
   }
   .btn-primary {
-    @apply btn bg-accent text-accent-ink hover:brightness-110;
+    @apply btn min-h-12 bg-[var(--accion)] font-bold text-[#2d1238] hover:bg-[#ffc62e];
   }
   .btn-ghost {
-    @apply btn border border-line text-ink hover:bg-raised;
+    @apply btn bg-line text-ink hover:bg-[var(--lila-3)];
   }
   .btn-danger {
-    @apply btn border border-danger/60 text-danger hover:bg-danger/10;
+    @apply btn bg-danger-bg text-danger hover:brightness-95;
+  }
+  .chip {
+    @apply btn bg-line px-4 hover:bg-[var(--lila-3)] aria-pressed:bg-accent aria-pressed:text-bg;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none;
+    @apply min-h-12 w-full rounded-[16px] border-2 border-muted bg-surface px-3.5 py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus-visible:outline-3 disabled:border-line disabled:bg-raised;
   }
   .label {
-    @apply mb-1 block text-xs font-medium uppercase tracking-wider text-muted;
+    @apply mb-1.5 block font-sans text-base font-semibold text-ink;
   }
   .mono {
     font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 0.95em;
   }
   .pill {
-    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs;
+    @apply inline-flex items-center gap-1 rounded-full bg-line px-3.5 py-1 text-sm font-bold;
+  }
+  .pill-ok {
+    @apply bg-ok-bg text-ok;
+  }
+  .pill-no {
+    @apply bg-danger-bg text-danger;
+  }
+  .lead {
+    @apply mt-2 max-w-[48ch] text-lg text-muted;
+  }
+  /* filas separadas por una línea suave */
+  .rows > li {
+    @apply py-3.5;
+  }
+  .rows > li + li {
+    border-top: 2px solid var(--lila-1);
   }
 }
+
+/* --- letra de hilo --- */
+.glyphs {
+  display: inline-block;
+  height: 1.3em;
+  vertical-align: top;
+  overflow: visible;
+}
+.glyphs path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 13.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- hilos de micelio --- */
+.thread {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.thread svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.thread path,
+.strand path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.thread path {
+  vector-effect: non-scaling-stroke;
+}
+.t-base {
+  stroke: var(--lila-3);
+}
+.t-body {
+  stroke: var(--hilo);
+}
+.t-core {
+  stroke: var(--tone, var(--luz));
+  transition: opacity 0.3s;
+}
+.t-off .t-core {
+  opacity: 0;
+}
+.t-ok {
+  --tone: var(--musgo-luz);
+}
+.t-no {
+  --tone: var(--coral-luz);
+}
+.t-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: var(--tone, var(--luz));
+  border: 3px solid var(--hilo);
+  visibility: hidden;
+}
+.t-grow {
+  animation: t-grow 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.t-grow-v {
+  animation-name: t-grow-v;
+}
+@keyframes t-grow {
+  from {
+    clip-path: inset(-40px 100% -40px -20px);
+  }
+  to {
+    clip-path: inset(-40px -20px -40px -20px);
+  }
+}
+@keyframes t-grow-v {
+  from {
+    clip-path: inset(-20px -40px 100% -40px);
+  }
+  to {
+    clip-path: inset(-20px -40px -20px -40px);
+  }
+}
+/* trazos dentro de una ilustración: crecen con la longitud normalizada a 1 */
+.strand path {
+  stroke-dasharray: 1 2;
+  animation: strand 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes strand {
+  from {
+    stroke-dashoffset: 1;
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hypha {
+  fill: none;
+  stroke: var(--lila-4);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: fade 0.8s both;
+  animation-delay: calc(var(--delay, 0s) + 0.5s);
+  transition: stroke 0.3s;
+}
+.lit .hypha {
+  stroke: color-mix(in srgb, var(--hilo) 62%, var(--lila-4));
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* --- ilustraciones: clases de relleno (letras) que usan lib/art.ts y lib/scene.ts --- */
+.art {
+  display: block;
+  overflow: visible;
+}
+.art .a { fill: var(--hilo); }
+.art .b { fill: var(--lila-4); }
+.art .c { fill: var(--carne); }
+.art .c2 { fill: var(--carne-2); }
+.art .d { fill: var(--accion); }
+.art .e { fill: var(--sombrero); }
+.art .m { fill: var(--lila-3); }
+.art .l1 { fill: var(--laca-1); }
+.art .l2 { fill: var(--laca-2); }
+.art .l3 { fill: var(--laca-3); }
+.art .l4 { fill: var(--laca-4); }
+.art .k1 { fill: var(--cafe-1); }
+.art .k2 { fill: var(--cafe-2); }
+.art :is(.sa, .sc, .sd, .se, .sk, .s1, .s2) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.art .sa { stroke: var(--hilo); }
+.art .sc { stroke: var(--carne); }
+.art .sd { stroke: var(--accion); }
+.art .se { stroke: var(--sombrero); }
+.art .sk { stroke: var(--cafe-3); }
+.art .s1 { stroke: var(--laca-1); }
+.art .s2 { stroke: var(--carne-2); }
+.art .som { fill: var(--lila-2); }
+.art .hach { fill: none; stroke: var(--lila-4); stroke-linecap: round; }
+.art .hp { fill: var(--luz); stroke: var(--hilo); stroke-width: 3; }
+
+/* --- genealogía en anillos --- */
+.ring-node { outline: 0; cursor: pointer; }
+.ring-node > circle { fill: var(--tarjeta); stroke: var(--hilo); stroke-width: 4; transition: stroke-width 0.2s; }
+.ring-node:hover > circle, .ring-node[aria-pressed="true"] > circle { stroke-width: 8; }
+.ring-node.on-path > circle { stroke: var(--luz); stroke-width: 8; }
+.ring-node.recalled > circle { stroke: var(--coral-luz); }
+.ring-node:focus-visible > circle { stroke: var(--texto); stroke-width: 9; }
+.ring-node > rect { fill: var(--tarjeta); }
+.ring-node text { fill: var(--texto); font: 600 21px var(--font-sans); }
+.ring-node .n { font: 700 19px var(--font-mono); }
+
+/* --- mapa ilustrado --- */
+.map-art .land { fill: var(--lila-1); stroke: var(--lila-4); stroke-width: 2.5; }
+.map-art .border { fill: none; stroke: var(--lila-4); stroke-width: 1.8; stroke-dasharray: 7 5; stroke-linejoin: round; }
+.map-art .state { fill: var(--texto-2); font: 600 18px var(--font-sans); letter-spacing: 0.06em; text-anchor: middle; }
+.map-art .relief { fill: var(--texto); font: 600 18px var(--font-sans); text-anchor: middle; }
+.map-stop { cursor: pointer; outline: 0; }
+.map-stop circle { fill: var(--tarjeta); stroke: var(--hilo); stroke-width: 4; }
+.map-stop[aria-pressed="true"] circle { fill: var(--accion); }
+.map-stop text { fill: var(--texto); font: 700 20px var(--font-display); text-anchor: middle; }
+.map-stop[aria-pressed="true"] text { fill: #2d1238; }
+.map-stop:focus-visible circle { stroke: var(--texto); stroke-width: 7; }
+@media (max-width: 719px) {
+  .map-art .state, .map-art .relief { display: none; }
+  .map-stop circle { r: 27px; }
+  .map-stop text { font-size: 30px; }
+}
+/* el mapa de calles también sigue el tema */
+.leaflet-container { font: inherit; }
+:root[data-dark] .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(0.9) contrast(0.85); }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01s !important;
+    animation-duration: 0.01s !important;
+    animation-delay: 0s !important;
+  }
+  .t-dot {
+    display: none;
+  }
+}
+.street-route { stroke: var(--hilo); }
+.street-stop { stroke: var(--hilo); fill: var(--accion); }

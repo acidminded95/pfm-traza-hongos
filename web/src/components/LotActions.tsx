@@ -6,19 +6,11 @@ import { BATCH_STATUS } from "@/contracts/config";
 import { useTx } from "@/hooks/useWallet";
 import { api, type LotDetail, type Summary } from "@/lib/api";
 import { web3 } from "@/lib/web3";
+import { STAGES, unitLabel } from "./Cultivation";
 import { FileDrop } from "./FileDrop";
 import { TxStatus } from "./TxStatus";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
-
-const STAGES = [
-  ["inoculacion", "Inoculación"],
-  ["incubacion", "Incubación"],
-  ["fructificacion", "Fructificación"],
-  ["cosecha", "Cosecha"],
-  ["secado", "Secado"],
-  ["transporte", "Transporte en frío"],
-] as const;
 
 export const PLACES = [
   { place: "Granja Micelio, Cuajimoloyas, Oaxaca", lat: 17.117, lng: -96.449 },
@@ -69,9 +61,9 @@ export function EvidenceForm({ lot }: { lot: LotDetail }) {
 
   return (
     <div className="space-y-3" data-testid="evidence-form">
-      <div className="flex gap-2 text-sm">
+      <div className="flex gap-2">
         {(["stage", "other"] as const).map((k) => (
-          <button key={k} className={`rounded-md px-3 py-1 ${kind === k ? "bg-raised text-ink" : "text-muted"}`} onClick={() => setKind(k)}>
+          <button key={k} className="chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
             {k === "stage" ? "Etapa de cultivo" : "Otro evento"}
           </button>
         ))}
@@ -88,20 +80,20 @@ export function EvidenceForm({ lot }: { lot: LotDetail }) {
       </Select>
       <textarea className="input" rows={2} placeholder="Notas (humedad corregida, lote de sustrato…)" value={notes} onChange={(e) => setNotes(e.target.value)} aria-label="Notas" />
       <FileDrop onUploaded={(f) => setPhotos((x) => [...x, f.cid])} accept="image/*" />
-      {photos.length > 0 && <p className="text-xs text-muted">{photos.length} foto(s) lista(s)</p>}
+      {photos.length > 0 && <p className="text-muted">{photos.length} foto(s) lista(s)</p>}
       {kind === "stage" && (
-        <div className="rounded-lg bg-raised p-3 text-sm">
+        <div className="rounded-lg bg-raised p-4">
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="ghost" onClick={simulate} disabled={busy}>Leer sensores (simulados)</Button>
-            <label className="flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2">
               <input type="checkbox" checked={anomaly} onChange={(e) => setAnomaly(e.target.checked)} /> con una anomalía
             </label>
           </div>
           {summary && (
-            <ul className="mt-2 grid grid-cols-2 gap-1 text-xs">
+            <ul className="mt-3 grid gap-x-4 gap-y-1 sm:grid-cols-2">
               {Object.entries(summary).map(([s, v]) => (
-                <li key={s} className={v.fuera ? "text-danger" : ""}>
-                  <span className="capitalize">{s}</span>: {v.min}–{v.max} {v.unit} ({v.n}){v.fuera ? ` · ${v.fuera} fuera` : ""}
+                <li key={s} className={v.fuera ? "font-semibold text-danger" : ""}>
+                  <span className="capitalize">{s}</span>: {v.min} a {v.max} {unitLabel(v.unit)}{v.fuera ? `, ${v.fuera} fuera de rango` : ""}
                 </li>
               ))}
             </ul>
@@ -142,8 +134,8 @@ export function AuthorityPanel({ lot }: { lot: LotDetail }) {
         <h4 className="label">Emitir certificado</h4>
         <input className="input" value={type} onChange={(e) => setType(e.target.value)} aria-label="Tipo de certificado" />
         <div className="flex gap-2">
-          <input className="input mono w-28" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} aria-label="Días de validez" />
-          <span className="self-center text-sm text-muted">días de validez</span>
+          <input className="input mono w-28 flex-none" value={days} onChange={(e) => setDays(e.target.value.replace(/\D/g, ""))} aria-label="Días de validez" />
+          <span className="self-center text-muted">días de validez</span>
         </div>
         <FileDrop onUploaded={(f) => setDoc(f.sha256)} accept="application/pdf,image/*" />
         <Button
