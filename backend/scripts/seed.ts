@@ -2,6 +2,7 @@
 // Usa las claves públicas de prueba de Anvil (solo valen en local). Deja las cuentas 8 y 9 sin
 // registrar para enseñar el alta en el vídeo. Anvil arranca ~45 días en el pasado y la semilla
 // avanza el reloj etapa a etapa, así la línea de tiempo y los sensores tienen fechas creíbles.
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NonceManager, type ContractTransactionResponse } from "ethers";
@@ -38,33 +39,9 @@ async function now() {
   return (await p.getBlock("latest"))!.timestamp;
 }
 
-// ------------------------------------------------------------------ fotos de ejemplo (SVG)
+// ------------------------------------------------------------------ fotos de ejemplo (scripts/fotos/*.svg)
 
-const PALETTE: Record<string, [string, string]> = {
-  reishi: ["#7a2e1d", "#c8642f"],
-  melena: ["#efe6d2", "#c9b994"],
-  shiitake: ["#5b3a24", "#a0764f"],
-  insumo: ["#3c4a3a", "#8fa37f"],
-};
-async function photo(title: string, subtitle: string, kind: keyof typeof PALETTE, n = 3) {
-  const [a, b] = PALETTE[kind];
-  const caps = Array.from({ length: n }, (_, i) => {
-    const x = 90 + i * (420 / n) + 40, s = 0.8 + ((i * 37) % 5) / 10;
-    return kind === "melena"
-      ? `<g transform="translate(${x} 230) scale(${s})"><ellipse rx="52" ry="44" fill="${a}"/>${Array.from({ length: 9 }, (_, k) => `<path d="M${-44 + k * 11} 10 q2 26 0 40" stroke="${b}" stroke-width="5" fill="none"/>`).join("")}</g>`
-      : `<g transform="translate(${x} 240) scale(${s})"><rect x="-10" y="-6" width="20" height="60" rx="8" fill="#e9dcc3"/><path d="M-62 0 Q0 -80 62 0 Z" fill="${a}"/><path d="M-62 0 Q0 -40 62 0" fill="none" stroke="${b}" stroke-width="6"/></g>`;
-  }).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
-<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a1d"/><stop offset="1" stop-color="#0f150e"/></linearGradient></defs>
-<rect width="640" height="420" fill="url(#g)"/>
-<path d="M0 330 Q160 300 320 330 T640 330 V420 H0 Z" fill="#3b2f22"/>
-${caps}
-<text x="28" y="52" font-family="Georgia, serif" font-size="28" fill="#f3ead8">${title}</text>
-<text x="28" y="84" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#b9c4a8">${subtitle}</text>
-<text x="28" y="396" font-family="monospace" font-size="12" fill="#8a9479">imagen de ejemplo · Micelio</text>
-</svg>`;
-  return (await files.put(new TextEncoder().encode(svg), `${title}.svg`, "image/svg+xml")).cid;
-}
+const photo = async (name: string) => (await files.put(readFileSync(new URL(`./fotos/${name}.svg`, import.meta.url)), `${name}.svg`, "image/svg+xml")).cid;
 
 // ------------------------------------------------------------------ ayudantes de dominio
 
@@ -143,7 +120,7 @@ async function main() {
   await send(c(ADMIN).sc.changeStatusUser(addr(9), 2));
 
   // 2. Insumos: esporas, sustratos, bolsas y material de laboratorio
-  const fotoEsporas = await photo("Jeringas de esporas", "Cepas certificadas, lote de laboratorio", "insumo", 2);
+  const fotoEsporas = await photo("esporas");
   const reishiSp = await create(ESPORAS, "Jeringas de esporas de Reishi", 50, { species: "Ganoderma lucidum", kind: "insumo", unit: "jeringas", strain: "GL-07", volume: "10 ml", photo: fotoEsporas });
   const melenaSp = await create(ESPORAS, "Jeringas de esporas de Melena de león", 50, { species: "Hericium erinaceus", kind: "insumo", unit: "jeringas", strain: "HE-12", volume: "10 ml", photo: fotoEsporas });
   const shiitakeSp = await create(ESPORAS, "Jeringas de esporas de Shiitake", 40, { species: "Lentinula edodes", kind: "insumo", unit: "jeringas", strain: "LE-03", volume: "10 ml" });
@@ -176,14 +153,14 @@ async function main() {
   await send(c(LAB).ft.issueCertificate(reishiSp, "Pureza de cepa (PCR)", "Laboratorio de Salud Pública", "0x" + "cd".repeat(32), exp));
 
   // 4. Granja: inoculación con balance de masas (consume insumos)
-  const fotoInoc = await photo("Inoculación en cabina", "Flujo laminar, bolsas recién inoculadas", "insumo", 3);
+  const fotoInoc = await photo("inoculacion");
   const bolsasReishi = await derive(GRANJA, "Bolsas inoculadas de Reishi", 120, { species: "Ganoderma lucidum", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[reishiSp, 6], [encino, 240], [bolsas, 120], [kits, 12]]);
   const bolsasMelena = await derive(GRANJA, "Bolsas inoculadas de Melena de león", 120, { species: "Hericium erinaceus", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[melenaSp, 6], [encino, 240], [bolsas, 120], [kits, 12]]);
   const bolsasShiitake = await derive(GRANJA, "Bolsas inoculadas de Shiitake", 100, { species: "Lentinula edodes", kind: "cultivo", unit: "bolsas", stage: "inoculacion" }, [[shiitakeSp, 5], [paja, 300], [bolsas, 100], [kits, 10]]);
   for (const b of [bolsasReishi, bolsasMelena, bolsasShiitake]) await stage(GRANJA, b, "inoculacion", GEO.granja, { hours: 4, photos: [fotoInoc] });
 
   await advance(18 * DAY);
-  const fotoIncub = await photo("Incubación", "El micelio coloniza el sustrato", "insumo", 4);
+  const fotoIncub = await photo("incubacion");
   for (const b of [bolsasReishi, bolsasMelena, bolsasShiitake]) await stage(GRANJA, b, "incubacion", GEO.granja, { hours: 24, photos: [fotoIncub] });
 
   // 5. Alerta sanitaria: el laboratorio detecta Trichoderma en la paja → afecta al shiitake
@@ -192,8 +169,8 @@ async function main() {
   await event(LAB, paja, "alerta:contaminacion", GEO.lab, { notes: "Muestra 2412-07 positiva en Trichoderma harzianum", severity: "alta" });
 
   await advance(9 * DAY);
-  const fotoReishi = await photo("Fructificación de Reishi", "Cuerpos lacados, sala 2", "reishi", 3);
-  const fotoMelena = await photo("Fructificación de Melena de león", "Espinas de 1 cm, sala 1", "melena", 3);
+  const fotoReishi = await photo("reishi");
+  const fotoMelena = await photo("melena");
   await stage(GRANJA, bolsasReishi, "fructificacion", GEO.granja, { hours: 24, anomaly: true, photos: [fotoReishi], notes: "Bajada de humedad corregida en 40 min" });
   await stage(GRANJA, bolsasMelena, "fructificacion", GEO.granja, { hours: 24, photos: [fotoMelena] });
 
@@ -201,8 +178,8 @@ async function main() {
   await advance(6 * DAY);
   const cosechaReishi = await derive(GRANJA, "Cosecha de Reishi fresco", 60, { species: "Ganoderma lucidum", kind: "cosecha", unit: "kg" }, [[bolsasReishi, 120]]);
   const cosechaMelena = await derive(GRANJA, "Cosecha de Melena de león fresca", 90, { species: "Hericium erinaceus", kind: "cosecha", unit: "kg" }, [[bolsasMelena, 120]]);
-  await stage(GRANJA, cosechaReishi, "cosecha", GEO.granja, { hours: 6, photos: [fotoReishi] });
-  await stage(GRANJA, cosechaMelena, "cosecha", GEO.granja, { hours: 6, photos: [fotoMelena] });
+  await stage(GRANJA, cosechaReishi, "cosecha", GEO.granja, { hours: 6, photos: [await photo("cosecha-reishi")] });
+  await stage(GRANJA, cosechaMelena, "cosecha", GEO.granja, { hours: 6, photos: [await photo("cosecha-melena")] });
 
   await advance(2 * DAY);
   const secoReishi = await derive(GRANJA, "Reishi deshidratado", 6000, { species: "Ganoderma lucidum", kind: "procesado", unit: "g", ratio: "10:1" }, [[cosechaReishi, 60]]);
@@ -211,9 +188,8 @@ async function main() {
   await stage(GRANJA, secoMelena, "secado", GEO.granja, { hours: 18 });
 
   // 7. Productos finales
-  const fotoCaps = await photo("Cápsulas de extracto", "Frascos de 60 cápsulas de 500 mg", "reishi", 2);
-  const capsReishi = await derive(GRANJA, "Cápsulas de Reishi 500 mg (frasco de 60)", 150, { species: "Ganoderma lucidum", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CR-2412", bestBefore: "2028-12", photo: fotoCaps }, [[secoReishi, 4500]]);
-  const capsMelena = await derive(GRANJA, "Cápsulas de Melena de león 500 mg (frasco de 60)", 150, { species: "Hericium erinaceus", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CM-2412", bestBefore: "2028-12", photo: fotoCaps }, [[secoMelena, 4500]]);
+    const capsReishi = await derive(GRANJA, "Cápsulas de Reishi 500 mg (frasco de 60)", 150, { species: "Ganoderma lucidum", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CR-2412", bestBefore: "2028-12", photo: await photo("capsulas-reishi") }, [[secoReishi, 4500]]);
+  const capsMelena = await derive(GRANJA, "Cápsulas de Melena de león 500 mg (frasco de 60)", 150, { species: "Hericium erinaceus", kind: "producto", unit: "frascos", dose: "500 mg", lot: "CM-2412", bestBefore: "2028-12", photo: await photo("capsulas-melena") }, [[secoMelena, 4500]]);
   const sazonador = await derive(GRANJA, "Sazonador umami de hongos (frasco de 20 g)", 200, { species: "Hericium erinaceus", kind: "producto", unit: "frascos", recipe: "melena de león, sal de Colima, ajo negro", bestBefore: "2027-12" }, [[secoMelena, 4000]]);
   const bandejas = await derive(GRANJA, "Charola fresca de Melena de león 250 g", 120, { species: "Hericium erinaceus", kind: "producto", unit: "charolas", coldChain: "2-6 °C", bestBefore: "7 días" }, [[cosechaMelena, 30]]);
   for (const x of [capsReishi, capsMelena, sazonador, bandejas]) {

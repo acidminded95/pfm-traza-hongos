@@ -4,15 +4,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { api, meta, short, type LotEvent } from "@/lib/api";
 import { dateTime } from "@/lib/format";
-import { SENSOR, STAGES, unitLabel } from "./Cultivation";
+import { SENSOR, STAGE, unitLabel } from "./Cultivation";
 import { Sparkline } from "./Sparkline";
 
-const STAGE: Record<string, string> = Object.fromEntries(STAGES);
+/** Los tipos se guardan en la cadena sin acentos; aquí se leen bien. */
+const WORDS: Record<string, string> = { contaminacion: "contaminación", inspeccion: "inspección", "humedad-sustrato": "humedad del sustrato" };
+const words = (s: string) => WORDS[s] ?? s.replace(/-/g, " ");
 
 function title(type: string) {
   if (type.startsWith("etapa:")) return STAGE[type.slice(6)] ?? type.slice(6);
-  if (type.startsWith("alerta:")) return `Alerta: ${type.slice(7)}`;
-  if (type.startsWith("control:")) return `Control: ${type.slice(8).replace(/-/g, " ")}`;
+  if (type.startsWith("alerta:")) return `Alerta: ${words(type.slice(7))}`;
+  if (type.startsWith("control:")) return `Control: ${words(type.slice(8))}`;
   return type.charAt(0).toUpperCase() + type.slice(1);
 }
 

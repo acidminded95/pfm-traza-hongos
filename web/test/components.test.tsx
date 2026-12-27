@@ -120,7 +120,7 @@ describe("Genealogy", () => {
     const up = { id: 15, parents: [{ id: 13, name: "Seco", amount: 4500, featuresJson: { unit: "g" }, parents: [{ id: 1, name: "Esporas", amount: 6 }] }] };
     render(<Genealogy up={up} down={{ id: 15 }} base="/trace" />);
     expect(screen.getByText("Esporas").closest("a")?.getAttribute("href")).toBe("/trace/1");
-    expect(screen.getByText("4500 g")).toBeTruthy();
+    expect(screen.getByText("4,500 g")).toBeTruthy();
     expect(screen.getByText("Aún no se ha transformado.")).toBeTruthy();
   });
 });

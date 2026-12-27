@@ -12,11 +12,11 @@ import { QrCode } from "./QrCode";
 import { Timeline } from "./Timeline";
 import { TransferList } from "./TransferList";
 import { Icon, lotIcon, speciesOf } from "./Art";
-import { Cultivation } from "./Cultivation";
+import { Cultivation, STAGE } from "./Cultivation";
 import { MapView, type Stop } from "./MapView";
 import { Thread } from "./Thread";
 import { ThreadText } from "./ThreadText";
-import { date, num } from "@/lib/format";
+import { date, num, unitOf } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 
 const LABEL: Record<string, string> = { dose: "Dosis", lot: "Lote interno", bestBefore: "Consumo preferente", strain: "Cepa", volume: "Volumen", content: "Contenido", size: "Tamaño", filter: "Filtro", humidity: "Humedad", treatment: "Tratamiento", ratio: "Proporción de secado", stage: "Etapa", coldChain: "Cadena de frío", recipe: "Receta" };
@@ -43,7 +43,7 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
 
   const alert = l.recallSource > 0;
   const own = l.recallSource === l.id;
-  const unit = String(f.unit ?? "pza");
+  const unit = unitOf({ name: l.name, featuresJson: f });
   const icon = lotIcon({ name: l.name, featuresJson: f });
   const staged = history.some((e) => e.eventType.startsWith("etapa:"));
 
@@ -60,7 +60,7 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
             </p>
             <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
               {Object.entries(f).filter(([k]) => !hidden.has(k)).map(([k, v]) => (
-                <div key={k}><dt className="text-sm text-muted">{LABEL[k] ?? k}</dt><dd className="font-semibold">{String(v)}</dd></div>
+                <div key={k}><dt className="text-sm text-muted">{LABEL[k] ?? k}</dt><dd className="font-semibold">{k === "stage" ? (STAGE[String(v)] ?? String(v)) : String(v)}</dd></div>
               ))}
             </dl>
             {actions && participant && myBalance !== "0" && !alert && role !== "Consumer" && (
@@ -86,8 +86,8 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
           </p>
           <div className="mt-6 grid max-w-3xl items-center text-center sm:grid-cols-[150px_1fr_150px]" aria-hidden="true">
             <span><Icon name={own ? icon : "paja"} className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Lote #{l.recallSource}</b></span>
-            <Thread className="mx-auto h-14 w-10 sm:hidden" vertical tone="no" width={11} to={0.6} track />
-            <Thread className="-mt-8 hidden h-20 sm:block" tone="no" width={11} to={0.6} track />
+            <span className="my-2 sm:hidden"><Thread className="mx-auto h-14 w-10" vertical tone="no" width={11} to={0.6} track /></span>
+            <span className="-mt-8 hidden sm:block"><Thread className="h-20" tone="no" width={11} to={0.6} track /></span>
             <span><Icon name="cand" className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Envíos bloqueados</b></span>
           </div>
         </section>

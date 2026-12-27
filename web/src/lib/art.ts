@@ -134,6 +134,8 @@ const frasco = (d: string) =>
   `<rect class="a" x="22" y="8" width="36" height="13" rx="5"/><path class="sa" stroke="var(--lila-3)" style="stroke:var(--lila-3)" stroke-width="1.600" d="M28 11v7M34 11v7M40 11v7M46 11v7M52 11v7"/><path class="e" d="M24 20H56Q64 24 64 34V64Q64 72 56 72H24Q16 72 16 64V34Q16 24 24 20z"/><rect class="c" x="16" y="33" width="48" height="29"/>${d}`;
 export const IC = {
   caps: frasco(at(ART.reishi, 40, 60, 0.25)),
+  capsMelena: frasco(at(ART.melena, 40, 60, 0.25)),
+  secoMelena: at(ART.melena, 25, 40, 0.4, -14) + at(ART.melena, 56, 44, 0.36, 12) + at(ART.melena, 38, 74, 0.42, 4),
   umami: frasco(at(ART.melena, 40, 60, 0.25)),
   reishi: at(ART.reishi, 38, 74, 0.68),
   shiitake: at(ART.shiitake, 40, 72, 0.7),
@@ -159,6 +161,7 @@ export const IC = {
     ]
       .map(([x, y, r], i) => `<rect class="${i % 2 ? "c" : "k2"}" x="${x - 7}" y="${y - 3}" width="14" height="6" rx="2" transform="rotate(${r} ${x} ${y})"/>`)
       .join(""),
+  camion: '<path class="a" d="M4 24H46V56H4z"/><path class="b" d="M49 32H62L75 45V56H49z"/><path class="c" d="M54 37H60L67 45H54z"/><g class="e"><circle cx="20" cy="58" r="8"/><circle cx="61" cy="58" r="8"/></g><g class="c"><circle cx="20" cy="58" r="3"/><circle cx="61" cy="58" r="3"/></g>',
   kit: '<path class="sa" stroke-width="6" d="M30 26V18H50V26"/><rect class="a" x="10" y="25" width="60" height="42" rx="11"/><path class="sc" stroke-width="8" d="M40 36V56M30 46H50"/>',
   paja: '<path class="sd" stroke-width="5" d="M22 68L32 16M32 69L38 14M42 69L43 14M52 68L50 14M60 66L56 20"/><path class="sd" stroke-width="3" d="M32 16l-6 -4M32 22l-6 -4M38 14l-4 -6M43 14l3 -7M50 14l5 -5M50 20l6 -4M56 20l6 -4"/><path class="se" stroke-width="7" d="M26 44H58"/>',
   cand: '<path fill="none" stroke="var(--coral-luz)" stroke-width="9" stroke-linecap="round" d="M26 40V28a14 14 0 0 1 28 0V40"/><rect x="16" y="38" width="48" height="34" rx="11" fill="var(--coral-luz)"/>',
@@ -236,7 +239,7 @@ export function esporada(seed: number, ok: boolean) {
     if (!del) d += `M${q(a)}L${q(b)}`;
     else if (i % 2) e += `M${q(a + r() * 12)}L${q(a + 10 + r() * 10)}`;
   }
-  return `<circle cx="50" cy="50" r="49" fill="var(--${ok ? "musgo" : "coral"}-f)"/><path fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" d="${d}"/><path fill="none" stroke="${c}" stroke-width="1.200" opacity=".6" stroke-linecap="round" d="${e || "M50 50"}"/>${ok ? '<path fill="none" stroke="var(--musgo)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M36 51L46 61L65 40"/>' : '<path fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round" d="M39 39L61 61M61 39L39 61"/>'}`;
+  return `<circle cx="50" cy="50" r="49" fill="var(--${ok ? "musgo" : "coral"}-f)"/><path fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" d="${d}"/><path fill="none" stroke="${c}" stroke-width="1.200" opacity=".6" stroke-linecap="round" d="${e || "M50 50"}"/>${ok ? '<circle cx="50" cy="50" r="25" fill="var(--musgo-f)"/><path fill="none" stroke="var(--musgo)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M36 51L46 61L65 40"/>' : '<circle cx="50" cy="50" r="25" fill="var(--coral-f)"/><path fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round" d="M39 39L61 61M61 39L39 61"/>'}`;
 }
 export function oyamel(x: number, y: number, h: number, r: Rng, c: string, c2?: string) {
   const n = Math.max(6, Math.min(13, Math.round(h / 20)));

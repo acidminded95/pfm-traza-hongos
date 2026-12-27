@@ -16,6 +16,7 @@ export const STAGES = [
   ["secado", "Secado"],
   ["transporte", "Transporte en frío"],
 ] as const;
+export const STAGE: Record<string, string> = Object.fromEntries(STAGES);
 export const SENSOR: Record<string, string> = { temperatura: "Temperatura", humedad: "Humedad", co2: "CO₂", ph: "pH", luz: "Luz" };
 export const unitLabel = (u: string) => (u === "C" ? "°C" : u);
 
@@ -42,7 +43,7 @@ function Sensors({ root }: { root: string }) {
               {v.fuera > 0 && <span className="block text-sm font-semibold text-danger">{v.fuera} fuera de rango</span>}
             </div>
             <div className="rounded-[16px] bg-raised p-3">
-              <Sparkline values={readings.filter((r) => r.sensor === s).map((r) => r.value)} min={range?.min} max={range?.max} width={640} height={84} label={`${SENSOR[s] ?? s}: de ${v.min} a ${v.max} ${unitLabel(v.unit)}`} />
+              <Sparkline values={readings.filter((r) => r.sensor === s).map((r) => r.value)} min={range?.min} max={range?.max} width={900} height={96} label={`${SENSOR[s] ?? s}: de ${v.min} a ${v.max} ${unitLabel(v.unit)}`} />
             </div>
           </li>
         );

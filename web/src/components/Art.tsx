@@ -27,11 +27,11 @@ export function speciesOf(l: LotLike): Especie | null {
 export function lotIcon(l: LotLike): IconName {
   const name = (l.name ?? "").toLowerCase();
   const kind = feature(l, "kind");
-  if (/c[áa]psula/.test(name)) return "caps";
+  if (/c[áa]psula/.test(name)) return speciesOf(l) === "melena" ? "capsMelena" : "caps";
   if (/sazonador|polvo/.test(name)) return "umami";
   if (/jeringa|espora/.test(name)) return "jeringa";
   if (kind === "cultivo" || /inoculad/.test(name)) return "inoc";
-  if (kind === "procesado" || /deshidratad|\bsec[oa]s?\b/.test(name)) return "seco";
+  if (kind === "procesado" || /deshidratad|\bsec[oa]s?\b/.test(name)) return speciesOf(l) === "melena" ? "secoMelena" : "seco";
   if (/paja/.test(name)) return "paja";
   if (/sustrato/.test(name)) return "sustrato";
   if (/kit|petri|bistur/.test(name)) return "kit";

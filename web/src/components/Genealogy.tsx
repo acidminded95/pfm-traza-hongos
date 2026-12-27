@@ -5,29 +5,29 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { TraceNode } from "@/lib/api";
 import { layoutRings, mycelium, RINGS_H, RINGS_W, rng, threadWidth, type Rings } from "@/lib/geometry";
+import { num, unitOf } from "@/lib/format";
 import { useMedia } from "@/hooks/useMedia";
 import { IC } from "@/lib/art";
 import { Icon, lotIcon } from "./Art";
 import { Thread } from "./Thread";
 
-const unit = (n: TraceNode) => String(n.featuresJson?.unit ?? "");
 const recalled = (n: TraceNode) => (n.recallSource ?? 0) > 0;
 
-function Row({ n, dir, base }: { n: TraceNode; dir: "up" | "down"; base: string }) {
+function Row({ n, dir, base, first = false }: { n: TraceNode; dir: "up" | "down"; base: string; /** sin hilo encima: arriba solo hay un título */ first?: boolean }) {
   const kids = (dir === "up" ? n.parents : n.children) ?? [];
   const alert = recalled(n);
   return (
     <li>
-      <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3">
-        <Thread vertical className="mx-auto h-7 w-10" width={threadWidth(n.amount ?? 1, unit(n))} tone={alert ? "no" : "light"} />
-      </div>
+      {!first && <div className="grid grid-cols-[52px_minmax(0,1fr)] gap-x-3">
+        <Thread vertical className="mx-auto h-7 w-10" width={threadWidth(n.amount ?? 1, unitOf(n))} tone={alert ? "no" : "light"} />
+      </div>}
       <Link href={`${base}/${n.id}`} className="grid grid-cols-[52px_minmax(0,1fr)] items-center gap-x-3 rounded-[26px] hover:bg-raised">
         <span className={`rounded-full border-[3px] bg-surface p-1.5 ${alert ? "border-[var(--coral-luz)]" : "border-accent"}`}><Icon name={lotIcon(n)} /></span>
         <span className="min-w-0 pr-2">
           <b className="block leading-snug">{n.name}</b>
           <span className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
             <span className="mono">#{n.id}</span>
-            {n.amount ? <span>{`${n.amount} ${unit(n)}`.trim()}</span> : null}
+            {n.amount ? <span>{`${num(n.amount)} ${unitOf(n)}`}</span> : null}
             {alert && <span className="font-semibold text-danger">con alerta</span>}
           </span>
         </span>
@@ -77,7 +77,7 @@ function RingChart({ rings, root, base }: { rings: Rings; root: TraceNode; base:
   const uses = rings.links.filter((l) => l.to === sel.id).map((l) => l.from);
   return (
     <div className="grid items-center gap-9 min-[1100px]:grid-cols-[minmax(0,1fr)_330px]">
-      <svg viewBox={`0 0 ${RINGS_W} ${RINGS_H}`} className="block w-full overflow-visible" role="group" aria-label={`Genealogía de ${root.name ?? `lote ${root.id}`}`}>
+      <svg viewBox={`0 ${rings.view[0]} ${RINGS_W} ${rings.view[1]}`} className="block w-full overflow-visible" role="group" aria-label={`Genealogía de ${root.name ?? `lote ${root.id}`}`}>
         {rings.discs.map((r, i) => <path key={i} d={disc(r, i + 3)} fill={fills[i] ?? "var(--lila-3)"} />)}
         {hyphae.map((list, i) => {
           const l = rings.links[i];
@@ -143,13 +143,13 @@ export function Genealogy({ up, down, base = "/tokens" }: { up: TraceNode; down?
               <button type="button" className="chip" aria-pressed={list} onClick={() => setList(!list)}>Ver como lista</button>
             </div>
           )}
-          {rings && !list ? <RingChart key={up.id} rings={rings} root={up} base={base} /> : <ul className="-mt-2 max-w-2xl">{up.parents.map((p, i) => <Row key={`${p.id}-${i}`} n={p} dir="up" base={base} />)}</ul>}
+          {rings && !list ? <RingChart key={up.id} rings={rings} root={up} base={base} /> : <ul className="mt-4 max-w-2xl">{up.parents.map((p, i) => <Row key={`${p.id}-${i}`} n={p} dir="up" base={base} first={i === 0} />)}</ul>}
         </>
       )}
       {down && (
         <div className="mt-8 border-t-2 border-raised pt-5">
           <h3>En qué se convirtió</h3>
-          {down.children?.length ? <ul className="max-w-2xl">{down.children.map((c, i) => <Row key={`${c.id}-${i}`} n={{ ...c, amount: undefined }} dir="down" base={base} />)}</ul> : <p className="text-muted">Aún no se ha transformado.</p>}
+          {down.children?.length ? <ul className="mt-4 max-w-2xl">{down.children.map((c, i) => <Row key={`${c.id}-${i}`} n={{ ...c, amount: undefined }} dir="down" base={base} first={i === 0} />)}</ul> : <p className="text-muted">Aún no se ha transformado.</p>}
         </div>
       )}
     </div>

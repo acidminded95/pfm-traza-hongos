@@ -1,6 +1,7 @@
 // Geometría de los hilos: muestreo de trazos, micelio secundario y colocación de la genealogía en anillos.
 // Es código puro (sin DOM) y determinista: la misma genealogía se dibuja siempre igual.
 import type { TraceNode } from "./api";
+import { unitOf } from "./format";
 
 export type Pt = [number, number];
 export type Rng = () => number;
@@ -158,10 +159,14 @@ export function threadWidth(amount: number, unit = "") {
 export const RINGS_W = 900;
 export const RINGS_H = 872;
 const CENTER: Pt = [450, 425];
+/** Por debajo de este coste no hay ningún choque: solo cuenta el largo de los hilos. */
+const CLEAN = 400;
 
 export interface RingNode { id: number; node: TraceNode; depth: number; x: number; y: number; r: number; lines: string[]; head: string; box: Box }
 export interface RingLink { from: number; to: number; d: string; strand: Strand }
-export interface Rings { nodes: RingNode[]; links: RingLink[]; discs: number[] }
+export interface Rings {
+  /** alto que ocupa de verdad: [y inicial, alto] */
+  view: [number, number]; nodes: RingNode[]; links: RingLink[]; discs: number[] }
 
 /** Parte un nombre en renglones cortos. */
 export function wrap(name: string, max = 19, rows = 3): string[] {
@@ -198,6 +203,16 @@ function spiral([a0, r0]: Pt, [a1, r1]: Pt): Pt[] {
  * Devuelve null si hay demasiados lotes para dibujarlos con claridad (queda la lista).
  */
 export function layoutRings(root: TraceNode, max = 16): Rings | null {
+  const key = JSON.stringify([max, root]);
+  const known = cache.get(key);
+  if (known !== undefined) return known;
+  const rings = solveRings(root, max);
+  cache.set(key, rings);
+  return rings;
+}
+const cache = new Map<string, Rings | null>();
+
+function solveRings(root: TraceNode, max: number): Rings | null {
   const depth = new Map<number, number>();
   const byId = new Map<number, TraceNode>();
   const edges = new Map<string, { from: number; to: number; amount: number }>();
@@ -213,10 +228,10 @@ export function layoutRings(root: TraceNode, max = 16): Rings | null {
   const ids = [...byId.keys()].sort((a, b) => depth.get(a)! - depth.get(b)! || a - b);
   if (ids.length > max) return null;
   const D = Math.max(1, ...depth.values());
-  const radius = (d: number) => (d === 0 ? 0 : D === 1 ? 270 : 150 + (240 * (d - 1)) / (D - 1));
+  const radius = (d: number) => (d === 0 ? 0 : D === 1 ? 270 : 165 + (225 * (d - 1)) / (D - 1));
   const total = (id: number) => {
     const n = byId.get(id)!;
-    const unit = String(n.featuresJson?.unit ?? "");
+    const unit = unitOf(n);
     // cuánto se usó, tomado del primer lote que lo consume
     const used = id === root.id ? root.totalSupply : [...edges.values()].find((e) => e.to === id)?.amount;
     return used ? `${used.toLocaleString("es-MX")} ${unit}`.trim() : "";
@@ -279,37 +294,43 @@ export function layoutRings(root: TraceNode, max = 16): Rings | null {
     return c;
   };
 
+  // descenso por coordenadas: se mueve un lote cada vez a su mejor ángulo y lado, desde varios comienzos
   let best: State | null = null;
   let bestCost = Infinity;
-  for (let seed = 1; seed <= 5; seed++) {
+  const TURN = Math.PI * 2;
+  for (let seed = 1; seed <= 8 && bestCost > CLEAN; seed++) {
     const r = rng(seed * 97);
-    const s: State = { a: base.map((b, i) => (b.depth === 0 ? 0 : -Math.PI / 2 + b.depth * 1.7 + (i * Math.PI * 2) / base.length)), side: base.map((b) => (b.depth === 0 ? 1 : Math.floor(r() * 4))) };
+    const s: State = { a: base.map((b, i) => (b.depth === 0 ? 0 : b.depth * 1.7 + (i * TURN) / base.length + r() * TURN)), side: base.map((b) => (b.depth === 0 ? 1 : Math.floor(r() * 4))) };
     let c = cost(s);
-    const N = 1500;
-    for (let k = 0; k < N && base.length > 1; k++) {
-      const i = 1 + Math.floor(r() * (base.length - 1));
-      const [a, side] = [s.a[i], s.side[i]];
-      if (r() < 0.4) s.side[i] = Math.floor(r() * 4);
-      else s.a[i] = a + (r() - 0.5) * (r() < 0.3 ? 6 : 0.9);
-      const next = cost(s);
-      const heat = 400 * (1 - k / N) ** 2 + 0.01;
-      if (next < c || r() < Math.exp((c - next) / heat)) c = next;
-      else [s.a[i], s.side[i]] = [a, side];
-      if (c < bestCost) {
-        bestCost = c;
-        best = { a: [...s.a], side: [...s.side] };
+    for (let sweep = 0; sweep < 5; sweep++) {
+      const before = c;
+      for (let i = 0; i < base.length; i++) {
+        let keep = [s.a[i], s.side[i]];
+        const step = TURN / 20;
+        const from = s.a[i] + (r() - 0.5) * step;
+        for (let k = 0; k < (i ? 20 : 1); k++)
+          for (let side = 0; side < 4; side++) {
+            [s.a[i], s.side[i]] = [from + k * step, side];
+            const next = cost(s);
+            if (next < c) [c, keep] = [next, [s.a[i], side]];
+          }
+        [s.a[i], s.side[i]] = keep;
       }
+      if (before - c < 1) break;
     }
-    if (!best) best = s;
-    if (bestCost < 400) break; // ya no queda ningún choque
+    if (c < bestCost) [bestCost, best] = [c, { a: [...s.a], side: [...s.side] }];
   }
   const { nodes, paths } = place(best!);
+  const discs = Array.from({ length: D }, (_, d) => (d === 0 ? 100 : (radius(d) + radius(d + 1)) / 2)).reverse();
+  const ys = [...nodes.flatMap((n, i) => [n.box[1], n.box[3], n.y - base[i].r, n.y + base[i].r]), ...paths.flat().map((p) => p[1]), CENTER[1] - discs[0], CENTER[1] + discs[0]];
+  const top = Math.min(...ys) - 14;
   return {
+    view: [top, Math.max(...ys) + 14 - top],
     nodes: base.map((b, i) => ({ id: b.id, node: byId.get(b.id)!, depth: b.depth, r: b.r, lines: b.lines, head: b.head, ...nodes[i] })),
     links: links.map((l, k) => {
       const d = `M${paths[k].map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}`;
-      return { from: l.from, to: l.to, d, strand: { ...samplePath(d), w: threadWidth(l.amount, String(byId.get(l.to)!.featuresJson?.unit ?? "")) } };
+      return { from: l.from, to: l.to, d, strand: { ...samplePath(d), w: threadWidth(l.amount, unitOf(byId.get(l.to)!)) } };
     }),
-    discs: Array.from({ length: D }, (_, d) => (d === 0 ? 100 : (radius(d) + radius(d + 1)) / 2)).reverse(),
+    discs,
   };
 }

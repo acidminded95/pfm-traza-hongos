@@ -14,9 +14,10 @@ export function Hero() {
     const el = root.current!;
     let last = "";
     const draw = () => {
+      if (!search.current || !land.current) return; // aviso tardío tras salir de la página
       const a = el.getBoundingClientRect();
-      const b = search.current!.getBoundingClientRect();
-      const size = { w: Math.round(a.width), h: Math.round(a.height), land: land.current!.offsetHeight, box: { left: Math.round(b.left - a.left), right: Math.round(b.right - a.left), y: Math.round(b.top - a.top + b.height / 2) } };
+      const b = search.current.getBoundingClientRect();
+      const size = { w: Math.round(a.width), h: Math.round(a.height), land: land.current.offsetHeight, box: { left: Math.round(b.left - a.left), right: Math.round(b.right - a.left), y: Math.round(b.top - a.top + b.height / 2) } };
       const key = JSON.stringify(size);
       if (key === last || !size.w) return;
       last = key;

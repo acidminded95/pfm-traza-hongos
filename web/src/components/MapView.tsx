@@ -42,20 +42,22 @@ function background() {
   return relief;
 }
 
+/** Un hilo curvo entre cada parada y la siguiente, alternando el lado de la curva. */
+function curves(pts: Pt[]) {
+  return pts.slice(1).map((b, i) => {
+    const a = pts[i];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const bend = Math.min(60, len * 0.2) * (i % 2 ? -1 : 1);
+    const c: Pt = [(a[0] + b[0]) / 2 - ((b[1] - a[1]) / len) * bend, (a[1] + b[1]) / 2 + ((b[0] - a[0]) / len) * bend];
+    const d = `M${a.join(" ")}Q${c.map((v) => v.toFixed(1)).join(" ")} ${b.join(" ")}`;
+    return { d, pts: samplePath(d).pts };
+  });
+}
+
 function Drawn({ list, picked, pick }: { list: Place[]; picked: number; pick: (i: number) => void }) {
   const phone = !useMedia("(min-width: 720px)");
   const pts = list.map((s) => project(s.lng, s.lat));
-  const routes = useMemo(() => {
-    return pts.slice(1).map((b, i) => {
-      const a = pts[i];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-      const bend = Math.min(60, len * 0.2) * (i % 2 ? -1 : 1);
-      const c: Pt = [(a[0] + b[0]) / 2 - ((b[1] - a[1]) / len) * bend, (a[1] + b[1]) / 2 + ((b[0] - a[0]) / len) * bend];
-      const d = `M${a.join(" ")}Q${c.map((v) => v.toFixed(1)).join(" ")} ${b.join(" ")}`;
-      return { d, pts: samplePath(d).pts };
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(pts)]);
+  const routes = curves(pts);
   // un rótulo se omite si un hilo o un punto le pasa por encima
   const clear = ([t, x, y]: [string, number, number]) => {
     const w = t.length * 5.8 + 14;

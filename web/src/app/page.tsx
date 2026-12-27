@@ -24,7 +24,7 @@ const ROLE_HELP: Record<Role, string> = {
   Auditor: "Solo lectura: revisa toda la red.",
 };
 
-const ROLE_ICON: Record<Role, IconName> = { Producer: "jeringa", Factory: "inoc", Retailer: "kit", Consumer: "caps", Authority: "escudo", Auditor: "lupa" };
+const ROLE_ICON: Record<Role, IconName> = { Producer: "jeringa", Factory: "inoc", Retailer: "camion", Consumer: "caps", Authority: "escudo", Auditor: "lupa" };
 
 export default function Home() {
   const { account, user, approved, isAdmin, connect, refreshUser } = useWallet();
