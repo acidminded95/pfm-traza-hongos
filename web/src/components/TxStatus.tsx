@@ -1,4 +1,5 @@
 "use client";
+import { TxLink } from "./TxLink";
 import type { TxState } from "@/hooks/useWallet";
 
 /** Estado de una transacción: firmando, en bloque, hecha o error legible. */
@@ -8,7 +9,7 @@ export function TxStatus({ tx }: { tx: TxState }) {
   const color = tx.status === "error" ? "text-danger" : tx.status === "done" ? "text-ok" : "text-muted";
   return (
     <p role="status" className={`mt-2 font-semibold ${color}`} data-testid="tx-status">
-      {text} {tx.hash && <span className="mono">{tx.hash.slice(0, 10)}…</span>}
+      {text} {tx.hash && <TxLink hash={tx.hash} />}
     </p>
   );
 }

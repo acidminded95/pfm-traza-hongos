@@ -151,7 +151,17 @@ La guía paso a paso está en [docs/manual-usuario.md](docs/manual-usuario.md).
 
 ## Capturas de pantalla
 
-Ver la carpeta [`screenshots/`](screenshots).
+| | |
+| --- | --- |
+| ![Portada](screenshots/01-portada.png) Portada | ![Genealogía](screenshots/02-genealogia.png) Genealogía de un producto |
+| ![Cultivo](screenshots/03-cultivo-y-sensores.png) Etapas y sensores | ![Mapa](screenshots/04-mapa.png) Recorrido en el mapa |
+| ![Verificación](screenshots/05-verificacion-merkle.png) Lectura verificada contra la cadena | ![Alta](screenshots/06-solicitar-rol.png) Solicitud de rol |
+| ![Registro](screenshots/07-registrar-lote.png) Registro de un lote | ![Panel](screenshots/08-panel.png) Panel de la granja |
+| ![Transferencia](screenshots/09-transferencia-confirmada.png) Transacción confirmada | ![Alerta](screenshots/10-alerta-heredada.png) Alerta heredada |
+| ![Asistente](screenshots/11-asistente.png) Asistente | ![Administración](screenshots/12-administracion.png) Usuarios |
+| ![Portada oscura](screenshots/13-portada-oscura.png) Tema oscuro | ![Genealogía oscura](screenshots/14-genealogia-oscura.png) Genealogía en oscuro |
+
+En el celular: [captura](screenshots/15-celular.png).
 
 ## Diagramas técnicos
 

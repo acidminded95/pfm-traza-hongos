@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api, meta, short, type LotEvent } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import { SENSOR, STAGE, unitLabel } from "./Cultivation";
+import { TxLink } from "./TxLink";
 import { Sparkline } from "./Sparkline";
 
 /** Los tipos se guardan en la cadena sin acentos; aquí se leen bien. */
@@ -90,7 +91,7 @@ export function Timeline({ events }: { events: LotEvent[] }) {
               </div>
             )}
             {typeof m.merkleRoot === "string" && <Readings root={m.merkleRoot} />}
-            {e.txHash && <p className="mono mt-1 text-muted">tx {short(e.txHash)}</p>}
+            {e.txHash && <p className="mt-1 text-muted">Transacción <TxLink hash={e.txHash} /></p>}
           </li>
         );
       })}

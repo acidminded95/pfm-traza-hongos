@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BATCH_STATUS, ROLE_LABEL, type Role } from "@/contracts/config";
 import { useLive } from "@/hooks/useLive";
 import { useWallet } from "@/hooks/useWallet";
-import { api, features, meta, short } from "@/lib/api";
+import { api, features, meta, short, type TraceNode } from "@/lib/api";
 import { Certificates } from "./Certificates";
 import { Genealogy } from "./Genealogy";
 import { AuthorityPanel, EvidenceForm, StatusForm } from "./LotActions";
@@ -20,6 +20,16 @@ import { date, num, unitOf } from "@/lib/format";
 import { Card } from "@/components/ui/card";
 
 const LABEL: Record<string, string> = { dose: "Dosis", lot: "Lote interno", bestBefore: "Consumo preferente", strain: "Cepa", volume: "Volumen", content: "Contenido", size: "Tamaño", filter: "Filtro", humidity: "Humedad", treatment: "Tratamiento", ratio: "Proporción de secado", stage: "Etapa", coldChain: "Cadena de frío", recipe: "Receta" };
+
+/** Busca un lote entre los antepasados de otro. */
+function find(n: TraceNode | undefined, id: number): TraceNode | null {
+  if (!n || n.id === id) return n ?? null;
+  for (const p of n.parents ?? []) {
+    const hit = find(p, id);
+    if (hit) return hit;
+  }
+  return null;
+}
 
 export function LotView({ id, actions = true }: { id: string; actions?: boolean }) {
   const { account, role, isAdmin } = useWallet();
@@ -45,6 +55,7 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
   const own = l.recallSource === l.id;
   const unit = unitOf({ name: l.name, featuresJson: f });
   const icon = lotIcon({ name: l.name, featuresJson: f });
+  const source = own ? null : find(trace.data?.up, l.recallSource);
   const staged = history.some((e) => e.eventType.startsWith("etapa:"));
 
   return (
@@ -85,7 +96,7 @@ export function LotView({ id, actions = true }: { id: string; actions?: boolean 
             )}
           </p>
           <div className="mt-6 grid max-w-3xl items-center text-center sm:grid-cols-[150px_1fr_150px]" aria-hidden="true">
-            <span><Icon name={own ? icon : "paja"} className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Lote #{l.recallSource}</b></span>
+            <span><Icon name={source ? lotIcon(source) : icon} className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Lote #{l.recallSource}</b></span>
             <span className="my-2 sm:hidden"><Thread className="mx-auto h-14 w-10" vertical tone="no" width={11} to={0.6} track /></span>
             <span className="-mt-8 hidden sm:block"><Thread className="h-20" tone="no" width={11} to={0.6} track /></span>
             <span><Icon name="cand" className="mx-auto h-24 w-24 rounded-full border-4 border-[var(--coral-luz)] bg-surface p-3" /><b className="mt-2 block">Envíos bloqueados</b></span>

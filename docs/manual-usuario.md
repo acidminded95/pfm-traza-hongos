@@ -3,9 +3,15 @@
 ## Consultar un producto (sin cartera)
 
 1. Abre la web y escribe el número de la etiqueta, por ejemplo `15`, o lee su código QR.
-2. **Genealogía** enseña los insumos y la cantidad que se gastó de cada uno.
-3. **Línea de tiempo** reúne lo que le pasó al lote y a los lotes de los que viene. Abre una raíz Merkle para ver las lecturas y pulsa «Probar una lectura al azar» para comprobar una contra la cadena.
-4. **Certificados** indica cuáles siguen vigentes. Un aviso rojo arriba significa que hay una alerta sanitaria y de qué lote viene.
+2. **Genealogía** enseña los insumos y la cantidad que se gastó de cada uno. El lote está en el centro y cada anillo es un paso atrás; un hilo más grueso significa más cantidad. Pulsa un círculo para ver sus datos y encender solo su camino. «Ver como lista» enseña lo mismo en texto; en el celular siempre es una lista.
+3. **Cultivo** resume las etapas y las lecturas de los sensores. Los valores fuera de rango salen marcados en rojo.
+4. **Recorrido** dibuja los lugares por los que pasó. «Ver mapa de calles» abre el mapa detallado.
+5. **Línea de tiempo** reúne lo que le pasó al lote y a los lotes de los que viene. Abre una raíz Merkle para ver las lecturas y pulsa «Probar una lectura al azar» para comprobar una contra la cadena.
+6. **Certificados** indica cuáles siguen vigentes. Un aviso rojo arriba significa que hay una alerta sanitaria y de qué lote viene.
+
+## Tema claro y oscuro
+
+La web sigue el tema del sistema. Los botones de la cabecera (pantalla, sol, luna) lo cambian y se recuerda la elección.
 
 ## Conectar MetaMask
 
@@ -33,7 +39,7 @@ Si reinicias la cadena y MetaMask rechaza una transacción por el nonce, borra l
 
 ### Crear un lote
 
-En **Lotes → Crear lote**, indica nombre, cantidad, unidad y foto. La granja escribe además cuánto gasta de cada insumo; esa cantidad se descuenta de su saldo.
+En **Lotes → Crear lote**, indica nombre, cantidad y unidad; la especie, las características y la foto son opcionales. La granja escribe además cuánto gasta de cada insumo; esa cantidad se descuenta de su saldo.
 
 ### Transferir
 
