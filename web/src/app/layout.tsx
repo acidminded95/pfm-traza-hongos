@@ -3,6 +3,7 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { Web3Provider } from "@/contexts/Web3Context";
 import { Header } from "@/components/Header";
+import { Bounce } from "@/components/Bounce";
 import { ChatWidget } from "@/components/ChatWidget";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen max-[719px]:pb-[72px]">
         <Web3Provider>
           <Header />
-          <main className="mx-auto max-w-[1330px] px-4 pb-28 pt-8 sm:px-8 sm:pt-11 lg:px-14">{children}</main>
+          <Bounce className="mx-auto max-w-[1330px] px-4 pb-28 pt-8 sm:px-8 sm:pt-11 lg:px-14">{children}</Bounce>
           <ChatWidget />
         </Web3Provider>
       </body>

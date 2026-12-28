@@ -1,5 +1,5 @@
 "use client";
-// Tema: por defecto el del sistema; si se elige claro u oscuro, se recuerda. El guion de layout.tsx lo aplica antes de pintar.
+// Tema: un solo botón que recorre sistema, claro y oscuro. Lo elegido se recuerda. El guion de layout.tsx lo aplica antes de pintar.
 import { useSyncExternalStore } from "react";
 
 export const THEME_KEY = "micelio:theme";
@@ -32,14 +32,14 @@ function choose(t: Theme) {
 
 export function ThemeSwitch() {
   const theme = useSyncExternalStore(subscribe, current, () => "system" as Theme);
+  const i = OPTIONS.findIndex(([id]) => id === theme);
+  const [, label, icon] = OPTIONS[i];
+  const [next, nextLabel] = OPTIONS[(i + 1) % OPTIONS.length];
+  const hint = `${label}. Cambiar a ${nextLabel.toLowerCase()}`;
   return (
-    <div className="flex flex-none rounded-full bg-raised" role="group" aria-label="Tema">
-      {OPTIONS.map(([id, label, icon]) => (
-        <button key={id} type="button" aria-label={label} title={label} aria-pressed={theme === id} onClick={() => choose(id)}
-          className="grid min-h-11 w-9 place-items-center rounded-full hover:bg-[var(--lila-3)] aria-pressed:bg-ink aria-pressed:text-bg sm:w-10">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">{icon}</svg>
-        </button>
-      ))}
-    </div>
+    <button type="button" aria-label={hint} title={hint} onClick={() => choose(next)} data-testid="theme"
+      className="grid h-11 w-11 flex-none place-items-center rounded-full text-muted transition hover:bg-raised hover:text-ink">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">{icon}</svg>
+    </button>
   );
 }

@@ -11,7 +11,7 @@
 
 ## Tema claro y oscuro
 
-La web sigue el tema del sistema. Los botones de la cabecera (pantalla, sol, luna) lo cambian y se recuerda la elección.
+La web sigue el tema del sistema. El icono de la cabecera lo cambia (sistema, claro, oscuro) y se recuerda la elección.
 
 ## Conectar MetaMask
 

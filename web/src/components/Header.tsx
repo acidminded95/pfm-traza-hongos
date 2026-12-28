@@ -41,7 +41,7 @@ export function Header() {
           </svg>
           <span><ThreadText>Micelio</ThreadText></span>
         </Link>
-        <nav aria-label="Principal" className="flex max-[719px]:fixed max-[719px]:inset-x-0 max-[719px]:bottom-0 max-[719px]:z-30 max-[719px]:justify-around max-[719px]:border-t-2 max-[719px]:border-line max-[719px]:bg-bg max-[719px]:px-1.5 max-[719px]:py-1 min-[720px]:max-[1199px]:order-5">
+        <nav aria-label="Principal" className="flex max-[719px]:fixed max-[719px]:inset-x-0 max-[719px]:bottom-0 max-[719px]:z-30 max-[719px]:justify-around max-[719px]:border-t-2 max-[719px]:border-line max-[719px]:bg-bg max-[719px]:px-1.5 max-[719px]:py-1 min-[720px]:max-[799px]:order-5">
           {links.map((l) => (
             <Link key={l.href} href={l.href} aria-current={path.startsWith(l.href) ? "page" : undefined}
               className="flex min-h-11 items-center rounded-full px-3 font-semibold transition hover:bg-raised aria-[current]:bg-line max-[719px]:min-h-[58px] max-[719px]:flex-col max-[719px]:justify-center max-[719px]:gap-0.5 max-[719px]:rounded-[18px] max-[719px]:px-1.5 max-[719px]:text-[.8rem] max-[719px]:leading-tight">
@@ -50,14 +50,17 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        {account && (isAdmin || role) && (
-          <span className="hidden rounded-[20px] bg-ok-bg px-3.5 py-1.5 text-center text-[.95rem] font-semibold leading-tight text-ok min-[720px]:inline min-[720px]:max-[1199px]:order-6 min-[720px]:max-[1199px]:ml-auto" data-testid="role-badge">
-            {isAdmin ? "Administrador" : `${ROLE_LABEL[role as Role] ?? role}${approved ? "" : " (pendiente)"}`}
-          </span>
-        )}
         <ThemeSwitch />
         {account ? (
-          <Button key="wallet" className="mono min-h-11! px-3! sm:px-4!" onClick={disconnect} title="Desconectar" data-testid="wallet">{short(account)}</Button>
+          <button key="wallet" type="button" onClick={disconnect} title="Desconectar" data-testid="wallet"
+            className="flex min-h-11 flex-none flex-col items-center justify-center rounded-[18px] bg-raised px-3.5 py-1 leading-tight transition hover:bg-line">
+            <span className="mono text-[.95rem]">{short(account)}</span>
+            {(isAdmin || role) && (
+              <span className="text-[.8rem] font-semibold text-ok" data-testid="role-badge">
+                {isAdmin ? "Administrador" : `${ROLE_LABEL[role as Role] ?? role}${approved ? "" : " (pendiente)"}`}
+              </span>
+            )}
+          </button>
         ) : (
           <Button key="connect" className="min-h-11! px-3! sm:px-5!" onClick={connect} disabled={connecting} data-testid="connect">
             {connecting ? "Conectando…" : <>Conectar <span className="hidden sm:inline">MetaMask</span></>}

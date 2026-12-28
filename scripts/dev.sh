@@ -68,6 +68,12 @@ if [ -f web/package.json ]; then
   fi
   (cd web && setsid nohup npx next "$MODE" -p "$PORT_WEB" > "$ROOT/.run/web.log" 2>&1 < /dev/null &)
 fi
-for _ in $(seq 1 40); do curl -sf "http://127.0.0.1:$PORT_API/api/health" >/dev/null && break; sleep 0.5; done
+# «Listo» solo cuando el backend haya leído toda la cadena; antes, la web diría que los lotes no existen
+HEAD=$(cast block-number --rpc-url "$RPC_URL")
+for _ in $(seq 1 60); do
+  DONE=$(curl -sf "http://127.0.0.1:$PORT_API/api/health" | grep -oP '"lastBlock":"?\K[0-9]+' || true)
+  [ "${DONE:-0}" -ge "$HEAD" ] && break
+  sleep 0.5
+done
 for _ in $(seq 1 60); do curl -sf "http://127.0.0.1:$PORT_WEB/" >/dev/null && break; sleep 0.5; done
 echo "Listo: RPC $RPC_URL · API http://127.0.0.1:$PORT_API · web http://localhost:$PORT_WEB"
