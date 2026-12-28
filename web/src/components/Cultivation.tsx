@@ -32,18 +32,18 @@ function Sensors({ root }: { root: string }) {
   if (data?.root !== root) return <p className="text-muted">Cargando lecturas…</p>;
   const { readings, summary, ranges } = data.r;
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
       {Object.entries(summary).map(([s, v]) => {
         const range = ranges[s];
         return (
-          <li key={s} className="grid items-center gap-x-5 gap-y-1 sm:grid-cols-[180px_minmax(0,1fr)]">
+          <li key={s} className="grid items-center gap-x-5 gap-y-1 sm:grid-cols-[150px_minmax(0,1fr)]">
             <div className="leading-snug">
               <b className="block font-semibold">{SENSOR[s] ?? s}</b>
               <span className="text-sm text-muted">{v.min} a {v.max} {unitLabel(v.unit)}{range && `. Rango: ${range.min} a ${range.max}`}</span>
               {v.fuera > 0 && <span className="block text-sm font-semibold text-danger">{v.fuera} fuera de rango</span>}
             </div>
             <div className="rounded-[16px] bg-raised p-3">
-              <Sparkline values={readings.filter((r) => r.sensor === s).map((r) => r.value)} min={range?.min} max={range?.max} width={900} height={96} label={`${SENSOR[s] ?? s}: de ${v.min} a ${v.max} ${unitLabel(v.unit)}`} />
+              <Sparkline values={readings.filter((r) => r.sensor === s).map((r) => r.value)} min={range?.min} max={range?.max} width={620} height={110} label={`${SENSOR[s] ?? s}: de ${v.min} a ${v.max} ${unitLabel(v.unit)}`} />
             </div>
           </li>
         );

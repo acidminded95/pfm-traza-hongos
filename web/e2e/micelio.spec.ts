@@ -215,7 +215,60 @@ test("13 · en el celular ninguna página se sale por los lados", async () => {
   }
 });
 
-test("14 · con Phantom instalada se usa MetaMask para conectar, firmar y seguir los cambios", async ({ browser }) => {
+test("14 · el rebote se mantiene mientras se empuja y se suelta al parar", async ({ browser }) => {
+  const p = await browser.newPage();
+  await p.goto("/trace/15");
+  await expect(p.getByTestId("genealogy")).toBeVisible();
+  await p.mouse.move(300, 400);
+  const shift = () => p.locator("main").evaluate((m) => new DOMMatrix(getComputedStyle(m).transform).m42);
+  // los eventos salen desde la página para que el ritmo sea exacto: panel táctil cada 16 ms y ratón cada 300 ms
+  const push = (delta: number, every: number, times: number) => p.evaluate(async ([dy, ms, n]) => {
+    const main = document.querySelector("main")!;
+    const seen: number[] = [];
+    for (let i = 0; i < n; i++) {
+      main.dispatchEvent(new WheelEvent("wheel", { deltaY: dy, bubbles: true }));
+      await new Promise((r) => setTimeout(r, ms));
+      seen.push(new DOMMatrix(getComputedStyle(main).transform).m42);
+    }
+    return Math.min(...seen.slice(Math.floor(n / 3)));
+  }, [delta, every, times]);
+  expect(await push(-12, 16, 90)).toBeGreaterThan(40);
+  await expect.poll(shift, { timeout: 2500 }).toBe(0);
+  expect(await push(-100, 300, 6)).toBeGreaterThan(40);
+  await expect.poll(shift, { timeout: 2500 }).toBe(0);
+  await p.mouse.wheel(0, 300); // en mitad de la página el scroll es el normal
+  await p.waitForTimeout(300);
+  expect(await shift()).toBe(0);
+  await p.close();
+});
+
+test("15 · el selector de tema se abre con el cursor, el teclado o el dedo", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true });
+  const p = await context.newPage();
+  await p.goto("/trace");
+  const theme = () => p.evaluate(() => document.documentElement.dataset.theme ?? "system");
+  await p.getByTestId("theme").hover();
+  await p.getByRole("menuitemradio", { name: "Tema oscuro" }).click();
+  expect(await theme()).toBe("dark");
+  await p.mouse.move(5, 500);
+  await expect(p.getByRole("menu")).toBeHidden();
+  await p.getByTestId("theme").focus();
+  await p.keyboard.press("Enter");
+  await expect(p.getByRole("menuitemradio", { name: "Tema oscuro" })).toBeFocused();
+  await p.keyboard.press("ArrowUp");
+  await p.keyboard.press("Enter");
+  expect(await theme()).toBe("light");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Escape");
+  await expect(p.getByRole("menu")).toBeHidden();
+  await p.getByTestId("theme").tap();
+  await p.getByRole("menuitemradio", { name: "Tema del sistema" }).tap();
+  expect(await theme()).toBe("system");
+  await expect(p.getByRole("menu")).toBeHidden();
+  await context.close();
+});
+
+test("16 · con Phantom instalada se usa MetaMask para conectar, firmar y seguir los cambios", async ({ browser }) => {
   const context = await browser.newContext();
   const p = await context.newPage();
   const failures: string[] = [];
@@ -243,7 +296,7 @@ test("14 · con Phantom instalada se usa MetaMask para conectar, firmar y seguir
   await context.close();
 });
 
-test("15 · sin MetaMask, o si no responde, el botón de conectar vuelve con una explicación", async ({ browser }) => {
+test("17 · sin MetaMask, o si no responde, el botón de conectar vuelve con una explicación", async ({ browser }) => {
   const context = await browser.newContext();
   const only = await context.newPage();
   await only.addInitScript(installPhantom);

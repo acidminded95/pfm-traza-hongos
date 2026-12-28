@@ -34,7 +34,7 @@ function Readings({ root }: { root: string }) {
   };
   const sensors = data ? Object.keys(data.summary) : [];
   return (
-    <div className="mt-3">
+    <div className="mt-2">
       <button className="mono min-h-11 rounded-full bg-raised px-4 hover:bg-line" onClick={toggle} aria-expanded={open}>
         Raíz Merkle {short(root)} {open ? "▴" : "▾"}
       </button>
@@ -66,7 +66,7 @@ function Readings({ root }: { root: string }) {
 export function Timeline({ events }: { events: LotEvent[] }) {
   if (!events.length) return <p className="text-muted">Sin eventos registrados todavía.</p>;
   return (
-    <ol className="relative space-y-7 pl-9 before:absolute before:bottom-2 before:left-[9px] before:top-2 before:w-1.5 before:rounded-full before:bg-accent" data-testid="timeline">
+    <ol className="relative space-y-5 pl-9 before:absolute before:bottom-2 before:left-[9px] before:top-2 before:w-1.5 before:rounded-full before:bg-accent" data-testid="timeline">
       {events.map((e) => {
         const m = meta(e);
         const photos = (m.photos as string[] | undefined) ?? [];
@@ -74,6 +74,8 @@ export function Timeline({ events }: { events: LotEvent[] }) {
         return (
           <li key={e.id} className="relative">
             <span className={`absolute -left-9 top-1 h-6 w-6 rounded-full border-4 border-accent ${alert ? "bg-[var(--coral-luz)]" : "bg-[var(--luz)]"}`} aria-hidden="true" />
+            <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
             <p className="text-sm text-muted">
               {dateTime(e.timestamp)}, {e.actorName ?? short(e.actor)}
             </p>
@@ -81,17 +83,19 @@ export function Timeline({ events }: { events: LotEvent[] }) {
             <p className="text-sm text-muted">{e.location}</p>
             {e.lotName && <Link href={`/trace/${e.batchId}`} className="text-sm font-semibold underline decoration-[var(--lila-3)] underline-offset-4">Lote #{e.batchId}, {e.lotName}</Link>}
             {typeof m.notes === "string" && m.notes && <p className="mt-1">{m.notes}</p>}
+            {e.txHash && <p className="text-sm text-muted">Transacción <TxLink hash={e.txHash} /></p>}
+            </div>
             {photos.length > 0 && (
-              <div className="mt-2 flex gap-2">
+              <div className="flex flex-none flex-col gap-2">
                 {photos.map((cid) => (
                   <a key={cid} href={api.fileUrl(cid)} target="_blank" rel="noreferrer">
-                    <img src={api.fileUrl(cid)} alt={`Evidencia de ${title(e.eventType)}`} className="h-24 w-36 rounded-md object-cover" />
+                    <img src={api.fileUrl(cid)} alt={`Evidencia de ${title(e.eventType)}`} className="h-[68px] w-[102px] rounded-md object-cover sm:h-24 sm:w-36" />
                   </a>
                 ))}
               </div>
             )}
+            </div>
             {typeof m.merkleRoot === "string" && <Readings root={m.merkleRoot} />}
-            {e.txHash && <p className="mt-1 text-muted">Transacción <TxLink hash={e.txHash} /></p>}
           </li>
         );
       })}

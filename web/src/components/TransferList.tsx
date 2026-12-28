@@ -47,7 +47,7 @@ export function TransferRow({ t, me, onDone }: { t: Transfer; me?: string | null
   );
 }
 
-export function TransferList({ items, me, onDone, empty = "Sin transferencias." }: { items: Transfer[]; me?: string | null; onDone?: () => void; empty?: string }) {
+export function TransferList({ items, me, onDone, empty = "Sin transferencias.", className = "rows" }: { items: Transfer[]; me?: string | null; onDone?: () => void; empty?: string; className?: string }) {
   if (!items.length) return <p className="text-muted">{empty}</p>;
-  return <ul className="rows">{items.map((t) => <TransferRow key={t.id} t={t} me={me} onDone={onDone} />)}</ul>;
+  return <ul className={className}>{items.map((t) => <TransferRow key={t.id} t={t} me={me} onDone={onDone} />)}</ul>;
 }

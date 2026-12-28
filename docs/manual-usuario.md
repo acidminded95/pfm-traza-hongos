@@ -11,7 +11,7 @@
 
 ## Tema claro y oscuro
 
-La web sigue el tema del sistema. El icono de la cabecera lo cambia (sistema, claro, oscuro) y se recuerda la elección.
+La web sigue el tema del sistema. Al pasar el cursor por el icono de la cabecera, o al tocarlo, aparecen las tres opciones (sistema, claro y oscuro). La web recuerda la elección.
 
 ## Conectar MetaMask
 

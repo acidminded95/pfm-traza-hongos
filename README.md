@@ -119,9 +119,9 @@ Son las cuentas públicas de Anvil: solo valen en local.
 (cd sc && forge test)          # 99: contratos, fuzzing e invariante
 (cd backend && npm test)       # 19
 (cd mcp && npm test)           # 7, con scripts/dev.sh en marcha
-(cd web && npm test)           # 24 de componentes y cartera
+(cd web && npm test)           # 26 de componentes y cartera
 (cd web && npm run lint && npm run build)
-(cd web && npm run e2e)        # 15 pasos en navegador, sobre una semilla recién creada
+(cd web && npm run e2e)        # 17 pasos en navegador, sobre una semilla recién creada
 ```
 
 La prueba en navegador usa una cartera simulada que habla EIP-1193 con Anvil.

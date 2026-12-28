@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Interface } from "ethers";
 import { ABIS } from "@/contracts/config";
 import { features, meta, short } from "@/lib/api";
+import { inertia, rubber } from "@/components/Bounce";
 import { humanError, Web3Service } from "@/lib/web3";
 
 describe("humanError", () => {
@@ -40,5 +41,21 @@ describe("features y metadata", () => {
 describe("Web3Service", () => {
   it("no deja escribir sin cartera", () => {
     expect(() => new Web3Service().acceptTransfer(1n)).toThrow(/Conecta tu cartera/);
+  });
+});
+
+describe("rebote del scroll", () => {
+  it("cede cada vez menos y nunca pasa del máximo", () => {
+    expect(rubber(0)).toBe(0);
+    expect(rubber(200) - rubber(100)).toBeLessThan(rubber(100));
+    expect(rubber(1e6)).toBeLessThan(90);
+  });
+  it("reconoce la inercia, pero no a quien sigue empujando despacio o a tirones", () => {
+    const fling = inertia();
+    expect([60, 52, 44, 37, 30, 24, 18, 12, 8, 4].map(fling).at(-1)).toBe(true);
+    const slow = inertia();
+    expect(Array.from({ length: 40 }, () => 3).map(slow)).not.toContain(true);
+    const uneven = inertia();
+    expect([20, 26, 18, 24, 15, 22, 19, 25, 14, 21, 17].map(uneven)).not.toContain(true);
   });
 });
