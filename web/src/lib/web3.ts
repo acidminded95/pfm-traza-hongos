@@ -1,13 +1,8 @@
 // Web3Service (README): toda la interacción con los contratos pasa por aquí.
 // Lecturas con un proveedor JSON-RPC propio; escrituras con el firmante de MetaMask.
-import { BrowserProvider, Contract, Interface, JsonRpcProvider, type Eip1193Provider, type Signer } from "ethers";
+import { BrowserProvider, Contract, Interface, JsonRpcProvider, type Signer } from "ethers";
 import { ABIS, CONTRACT_CONFIG, NETWORK_CONFIG, type Role } from "@/contracts/config";
-
-declare global {
-  interface Window {
-    ethereum?: Eip1193Provider & { on?: (e: string, f: (...a: unknown[]) => void) => void; removeListener?: (e: string, f: (...a: unknown[]) => void) => void };
-  }
-}
+import { getMetaMask } from "@/lib/wallet";
 
 export interface UserInfo { id: bigint; userAddress: string; role: string; status: number }
 
@@ -79,7 +74,7 @@ export function humanError(e: unknown): string {
     WrongRole: "Ese rol no coincide con el aprobado.",
   };
   if (name && MAP[name]) return MAP[name];
-  return x?.reason ?? x?.shortMessage ?? x?.info?.error?.message ?? String(e);
+  return x?.reason ?? x?.shortMessage ?? x?.info?.error?.message ?? (e instanceof Error ? e.message : String(e));
 }
 
 export class Web3Service {
@@ -106,20 +101,20 @@ export class Web3Service {
   }
 
   static async connectWallet(): Promise<{ provider: BrowserProvider; account: string; chainId: number }> {
-    if (!window.ethereum) throw new Error("No se encontró MetaMask en este navegador.");
-    const provider = new BrowserProvider(window.ethereum);
+    const provider = new BrowserProvider(await getMetaMask());
     const [account] = (await provider.send("eth_requestAccounts", [])) as string[];
     const chainId = Number((await provider.getNetwork()).chainId);
     return { provider, account, chainId };
   }
 
   static async switchNetwork() {
+    const wallet = await getMetaMask();
     const id = `0x${CONTRACT_CONFIG.chainId.toString(16)}`;
     try {
-      await window.ethereum!.request({ method: "wallet_switchEthereumChain", params: [{ chainId: id }] });
+      await wallet.request({ method: "wallet_switchEthereumChain", params: [{ chainId: id }] });
     } catch (e) {
       if ((e as { code?: number }).code !== 4902) throw e;
-      await window.ethereum!.request({
+      await wallet.request({
         method: "wallet_addEthereumChain",
         params: [{ chainId: id, chainName: NETWORK_CONFIG.chainName, rpcUrls: NETWORK_CONFIG.rpcUrls, nativeCurrency: NETWORK_CONFIG.nativeCurrency }],
       });

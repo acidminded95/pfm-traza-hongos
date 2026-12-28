@@ -17,6 +17,8 @@ La web sigue el tema del sistema. El icono de la cabecera lo cambia (sistema, cl
 
 Añade la red `http://127.0.0.1:8551`, chain ID `31337`, símbolo `ETH` (el puerto es `8545` si arrancaste con `--grabar`). Si estás en otra red, la web ofrece cambiarla.
 
+Si tienes otras carteras instaladas, como Phantom, Micelio usa siempre MetaMask.
+
 Si reinicias la cadena y MetaMask rechaza una transacción por el nonce, borra los datos de actividad de la cuenta en los ajustes avanzados de MetaMask.
 
 ## Darse de alta

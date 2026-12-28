@@ -9,6 +9,8 @@ export type WalletControls = {
   rejectNext(): void;
   /** la siguiente petición de cambio de red falla con este código */
   failSwitch(code: number): void;
+  /** eth_requestAccounts se queda sin responder, como una ventana de MetaMask escondida */
+  holdConnect(): void;
   hideContract(hidden: boolean): void;
   sentCount(): number;
 };
@@ -42,6 +44,7 @@ export function installWallet(rpcUrl: string) {
   const connected = () => store.get("connected", "0") === "1";
   let rejectNext = false;
   let switchError = 0;
+  let hold = false;
   let hideContract = false;
 
   const rpc = async (method: string, params: unknown[]) => {
@@ -55,7 +58,7 @@ export function installWallet(rpcUrl: string) {
     return body.result;
   };
 
-  (window as unknown as { ethereum: unknown }).ethereum = {
+  const provider = {
     isMetaMask: true,
     on(event: string, fn: (value: unknown) => void) {
       (listeners[event] ??= []).push(fn);
@@ -66,6 +69,7 @@ export function installWallet(rpcUrl: string) {
     async request({ method, params = [] }: { method: string; params?: unknown[] }) {
       switch (method) {
         case "eth_requestAccounts":
+          if (hold) return new Promise(() => undefined);
           store.set("connected", "1");
           return [current()];
         case "eth_accounts":
@@ -102,6 +106,13 @@ export function installWallet(rpcUrl: string) {
     },
   };
 
+  (window as unknown as { ethereum: unknown }).ethereum = provider;
+  const announce = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+    detail: Object.freeze({ info: { uuid: "mm", name: "MetaMask", icon: "", rdns: "io.metamask" }, provider }),
+  }));
+  window.addEventListener("eip6963:requestProvider", announce);
+  announce();
+
   window.__wallet = {
     switchAccount(index) {
       store.set("account", String(index));
@@ -114,6 +125,9 @@ export function installWallet(rpcUrl: string) {
     rejectNext() {
       rejectNext = true;
     },
+    holdConnect() {
+      hold = true;
+    },
     failSwitch(code) {
       switchError = code;
     },
@@ -122,4 +136,26 @@ export function installWallet(rpcUrl: string) {
     },
     sentCount: () => Number(store.get("sent", "0")),
   };
+}
+
+/** Phantom simulada: ocupa window.ethereum, dice ser MetaMask, falla en todo y apunta lo que le piden. */
+export function installPhantom() {
+  const calls: string[] = [];
+  const provider = {
+    isMetaMask: true,
+    isPhantom: true,
+    on: (event: string) => void calls.push(`on:${event}`),
+    removeListener: () => undefined,
+    async request({ method }: { method: string }) {
+      calls.push(method);
+      throw new Error("Unexpected error");
+    },
+  };
+  Object.defineProperty(window, "ethereum", { get: () => provider, set: () => undefined, configurable: false });
+  const announce = () => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+    detail: Object.freeze({ info: { uuid: "ph", name: "Phantom", icon: "", rdns: "app.phantom" }, provider }),
+  }));
+  window.addEventListener("eip6963:requestProvider", announce);
+  announce();
+  (window as unknown as { __phantom: string[] }).__phantom = calls;
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { installWallet } from "./wallet";
+import { installPhantom, installWallet } from "./wallet";
 
 /** El recorrido completo del enunciado sobre una misma cadena y en orden: alta, insumo, granja,
  *  distribuidor, cliente, alerta sanitaria y errores de cartera. */
@@ -213,4 +213,54 @@ test("13 · en el celular ninguna página se sale por los lados", async () => {
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect.soft(extra, path).toBeLessThanOrEqual(0);
   }
+});
+
+test("14 · con Phantom instalada se usa MetaMask para conectar, firmar y seguir los cambios", async ({ browser }) => {
+  const context = await browser.newContext();
+  const p = await context.newPage();
+  const failures: string[] = [];
+  p.on("pageerror", (e) => failures.push(e.message));
+  await p.addInitScript(installWallet, RPC_URL);
+  await p.addInitScript(installPhantom); // la última en cargar se queda con window.ethereum
+  await p.goto("/");
+  await p.evaluate((i) => window.__wallet.switchAccount(i), NEW);
+  await p.getByTestId("connect").click();
+  await expect(p.getByTestId("wallet")).toContainText("0x2361");
+  await p.goto("/tokens/create");
+  await expect(p.getByTestId("wallet")).toContainText("0x2361"); // la sesión también vuelve por MetaMask
+  await p.getByLabel("Nombre").fill("Esporas de Cordyceps");
+  await p.getByLabel("Cantidad", { exact: true }).fill("10");
+  await p.getByTestId("create-submit").click();
+  await p.waitForURL("**/tokens");
+  expect(await p.evaluate(() => window.__wallet.sentCount())).toBe(1);
+  await p.evaluate((i) => window.__wallet.switchAccount(i), FACTORY);
+  await expect(p.getByTestId("wallet")).toContainText("0x3C44");
+  await p.evaluate(() => window.__wallet.setChain("0x1"));
+  await p.getByRole("button", { name: "Cambiar a la red de Micelio" }).click();
+  await expect(p.getByText("Estás en otra red")).toBeHidden();
+  expect(await p.evaluate(() => (window as unknown as { __phantom: string[] }).__phantom)).toEqual([]);
+  expect(failures).toEqual([]);
+  await context.close();
+});
+
+test("15 · sin MetaMask, o si no responde, el botón de conectar vuelve con una explicación", async ({ browser }) => {
+  const context = await browser.newContext();
+  const only = await context.newPage();
+  await only.addInitScript(installPhantom);
+  await only.goto("/");
+  await only.getByTestId("connect").click();
+  await expect(only.getByText("No se encontró MetaMask")).toBeVisible();
+  await expect(only.getByTestId("connect")).toBeEnabled();
+
+  const silent = await context.newPage();
+  await silent.clock.install();
+  await silent.addInitScript(installWallet, RPC_URL);
+  await silent.goto("/");
+  await silent.evaluate(() => window.__wallet.holdConnect());
+  await silent.getByTestId("connect").click();
+  await expect(silent.getByTestId("connect")).toBeDisabled();
+  await silent.clock.fastForward(21_000);
+  await expect(silent.getByText("MetaMask espera tu respuesta")).toBeVisible();
+  await expect(silent.getByTestId("connect")).toBeEnabled();
+  await context.close();
 });
