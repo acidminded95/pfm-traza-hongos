@@ -7,6 +7,8 @@ export type WalletControls = {
   switchAccount(index: number): void;
   setChain(hex: string): void;
   rejectNext(): void;
+  /** la siguiente petición de cambio de red falla con este código */
+  failSwitch(code: number): void;
   hideContract(hidden: boolean): void;
   sentCount(): number;
 };
@@ -39,6 +41,7 @@ export function installWallet(rpcUrl: string) {
   const current = () => accounts[Number(store.get("account", "0"))];
   const connected = () => store.get("connected", "0") === "1";
   let rejectNext = false;
+  let switchError = 0;
   let hideContract = false;
 
   const rpc = async (method: string, params: unknown[]) => {
@@ -73,6 +76,11 @@ export function installWallet(rpcUrl: string) {
           store.set("connected", "0");
           return null;
         case "wallet_switchEthereumChain": {
+          if (switchError) {
+            const code = switchError;
+            switchError = 0;
+            throw { code, message: "wallet error" };
+          }
           const { chainId } = (params as { chainId: string }[])[0];
           store.set("chain", chainId);
           emit("chainChanged", chainId);
@@ -105,6 +113,9 @@ export function installWallet(rpcUrl: string) {
     },
     rejectNext() {
       rejectNext = true;
+    },
+    failSwitch(code) {
+      switchError = code;
     },
     hideContract(hidden) {
       hideContract = hidden;

@@ -83,7 +83,7 @@ scripts/dev.sh --parar    # para solo los procesos de este proyecto
 | API | http://127.0.0.1:8711 |
 | RPC | http://127.0.0.1:8551 (chain ID 31337) |
 
-Con `--grabar` la cadena usa el puerto 8545, el del enunciado. Con `--sin-semilla` arranca vacía.
+Con `--grabar` la cadena usa el puerto 8545, el del enunciado, y la web se sirve compilada. Con `--sin-semilla` arranca vacía.
 
 ### Sepolia
 

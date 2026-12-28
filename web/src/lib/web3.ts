@@ -31,10 +31,23 @@ function revertName(e: unknown, depth = 0): string | undefined {
   }
 }
 
+/** Código EIP-1193 de la cartera, que ethers puede llevar anidado. */
+function walletCode(e: unknown, depth = 0): number | undefined {
+  if (!e || typeof e !== "object" || depth > 4) return;
+  const x = e as Record<string, unknown>;
+  if (typeof x.code === "number") return x.code;
+  for (const k of ["error", "info", "cause"]) {
+    const code = walletCode(x[k], depth + 1);
+    if (code !== undefined) return code;
+  }
+}
+
 /** Traduce el error de un revert (errores personalizados) a un mensaje legible. */
 export function humanError(e: unknown): string {
   const x = e as { code?: string | number; shortMessage?: string; reason?: string; info?: { error?: { message?: string } } };
   if (x?.code === "ACTION_REJECTED" || x?.code === 4001) return "Has cancelado la firma en la cartera.";
+  if (walletCode(e) === -32002) return "MetaMask ya tiene una solicitud abierta. Ábrela desde su icono y respóndela.";
+  if (/failed to connect to metamask/i.test((e as Error)?.message ?? "")) return "MetaMask no respondió. Desbloquéala y recarga la página.";
   const name = revertName(e);
   const MAP: Record<string, string> = {
     NotAdmin: "Solo el administrador puede hacerlo.",

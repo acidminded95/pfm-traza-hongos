@@ -15,6 +15,7 @@ test.describe.configure({ mode: "serial" });
 let page: Page;
 let input = 0;
 let derived = 0;
+const errors: string[] = [];
 
 /** Cambia de cuenta y espera a que la cabecera enseñe la nueva dirección. */
 async function as(index: number, short: string) {
@@ -43,10 +44,14 @@ async function answer(name: string, action: "Aceptar" | "Rechazar") {
 
 test.beforeAll(async ({ browser }) => {
   page = await browser.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
   page.on("dialog", (d) => void d.accept("motivo de prueba"));
   await page.addInitScript(installWallet, RPC_URL);
 });
-test.afterAll(async () => page?.close());
+test.afterAll(async () => {
+  await page?.close();
+  expect(errors, "errores sin manejar en la página").toEqual([]);
+});
 
 test("1 · sin cartera se traza un producto hasta sus insumos", async () => {
   await page.goto("/");
@@ -163,6 +168,9 @@ test("9 · cancelar la firma y estar en otra red se explican", async () => {
   await expect(page.getByTestId("tx-status")).toContainText("cancelado la firma");
   await page.evaluate(() => window.__wallet.setChain("0x1"));
   await expect(page.getByText("Estás en otra red.")).toBeVisible();
+  await page.evaluate(() => window.__wallet.failSwitch(-32002));
+  await page.getByRole("button", { name: "Cambiar a la red de Micelio" }).click();
+  await expect(page.getByText("ya tiene una solicitud abierta")).toBeVisible();
   await page.getByRole("button", { name: "Cambiar a la red de Micelio" }).click();
   await expect(page.getByText("Estás en otra red.")).toHaveCount(0);
 });

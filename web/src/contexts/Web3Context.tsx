@@ -78,6 +78,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
 
   const disconnect = useCallback(() => {
     turn.current++;
+    setError(null);
     localStorage.removeItem(KEY);
     web3.setSigner(undefined);
     setAccount(null);
@@ -85,20 +86,30 @@ export function Web3Provider({ children }: { children: ReactNode }) {
     setIsAdmin(false);
   }, []);
 
+  const switchNetwork = useCallback(async () => {
+    setError(null);
+    try {
+      await Web3Service.switchNetwork();
+    } catch (e) {
+      setError(humanError(e));
+    }
+  }, []);
+
   // reconexión automática y escucha de cambios de cuenta/red
   useEffect(() => {
     const eth = window.ethereum;
     if (!eth) return;
     if (localStorage.getItem(KEY)) {
+      // si la cartera aún no responde, la página sigue sin conectar y queda el botón
       eth.request({ method: "eth_accounts" }).then((accs) => {
         const a = (accs as string[])[0];
-        if (a) void attach(a);
-      });
+        if (a) return attach(a);
+      }).catch(() => undefined);
     }
     const onAccounts = (accs: unknown) => {
       if (!localStorage.getItem(KEY)) return; // desconectada aquí: cambiar de cuenta no la vuelve a conectar
       const a = (accs as string[])[0];
-      if (a) void attach(a);
+      if (a) attach(a).catch((e) => setError(humanError(e)));
       else disconnect();
     };
     const onChain = (id: unknown) => setChainId(Number(id));
@@ -123,7 +134,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
       error,
       connect,
       disconnect,
-      switchNetwork: Web3Service.switchNetwork,
+      switchNetwork,
       refreshUser: async () => {
         if (!account) return;
         const who = await load(account);
@@ -131,7 +142,7 @@ export function Web3Provider({ children }: { children: ReactNode }) {
         setUser(who.user);
       },
     }),
-    [account, chainId, isAdmin, user, connecting, error, connect, disconnect, load],
+    [account, chainId, isAdmin, user, connecting, error, connect, disconnect, switchNetwork, load],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
