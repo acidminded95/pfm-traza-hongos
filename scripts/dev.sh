@@ -26,13 +26,20 @@ stop_port() {
     case "$(readlink "/proc/$pid/cwd")" in "$ROOT"*) kill "$pid" 2>/dev/null || true ;; esac
   done
 }
-for port in 8551 $PORT_API $PORT_WEB; do stop_port "$port"; done
-[ "$PORT_RPC" = 8545 ] && stop_port 8545
+PORTS="8545 8551 $PORT_API $PORT_WEB"
+for port in $PORTS; do stop_port "$port"; done
+# espera a que los puertos queden libres; si alguno sigue ocupado, es de otro proyecto
+busy() { ss -ltnH "sport = :$1" | grep -q .; }
+for _ in $(seq 1 20); do
+  left=0
+  for port in $PORT_RPC $PORT_API $PORT_WEB; do if busy "$port"; then left=1; fi; done
+  [ "$left" = 0 ] && break
+  sleep 0.5
+done
 [ "${1:-}" = "--parar" ] && { echo "Parado."; exit 0; }
-if ss -ltnH "sport = :$PORT_RPC" | grep -q .; then
-  echo "El puerto $PORT_RPC está ocupado por otro proyecto. Páralo antes (no lo toco)." >&2; exit 1
-fi
-sleep 1
+for port in $PORT_RPC $PORT_API $PORT_WEB; do
+  if busy "$port"; then echo "El puerto $port está ocupado por otro proyecto. Páralo antes (no lo toco)." >&2; exit 1; fi
+done
 
 # Clave 0 de Anvil (pública, solo vale en local) = admin
 ADMIN_PK=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
