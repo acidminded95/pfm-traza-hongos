@@ -7,6 +7,7 @@ import { ROLE_LABEL, type Role } from "@/contracts/config";
 import { useWallet } from "@/hooks/useWallet";
 import { short } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { Logo } from "./Logo";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { ThreadText } from "./ThreadText";
 
@@ -35,10 +36,7 @@ export function Header() {
     <header className="sticky top-0 z-[1100] border-b-2 border-line bg-bg">
       <div className="mx-auto flex min-h-[58px] max-w-[1400px] flex-wrap items-center gap-x-2.5 gap-y-1 px-3 py-1.5 sm:min-h-[70px] sm:px-5">
         <Link href="/" className="mr-auto flex min-h-11 flex-none items-center gap-2 font-display text-[1.2rem] font-bold leading-none sm:text-2xl">
-          <svg viewBox="0 0 80 80" className="art w-6 sm:w-8" aria-hidden="true">
-            <path className="a" d="M8 42C8 16 72 16 72 42Q40 52 8 42z" />
-            <path className="sa" strokeWidth="8" d="M40 48V70M40 58Q28 60 22 72M40 58Q52 60 58 72" />
-          </svg>
+          <Logo />
           <span><ThreadText>Micelio</ThreadText></span>
         </Link>
         <nav aria-label="Principal" className="flex max-[719px]:fixed max-[719px]:inset-x-0 max-[719px]:bottom-0 max-[719px]:z-30 max-[719px]:justify-around max-[719px]:border-t-2 max-[719px]:border-line max-[719px]:bg-bg max-[719px]:px-1.5 max-[719px]:py-1 min-[720px]:max-[799px]:order-5">
