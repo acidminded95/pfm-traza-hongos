@@ -179,6 +179,7 @@ La guía paso a paso está en [docs/manual-usuario.md](docs/manual-usuario.md).
 | ![Transferencia](screenshots/09-transferencia-confirmada.png) Transacción confirmada | ![Alerta](screenshots/10-alerta-heredada.png) Alerta heredada |
 | ![Asistente](screenshots/11-asistente.png) Asistente | ![Administración](screenshots/12-administracion.png) Usuarios |
 | ![Portada oscura](screenshots/13-portada-oscura.png) Tema oscuro | ![Genealogía oscura](screenshots/14-genealogia-oscura.png) Genealogía en oscuro |
+| ![Contrato en Etherscan](screenshots/16-etherscan-contrato.png) Contrato en Sepolia | ![Transacción en Etherscan](screenshots/17-etherscan-transaccion.png) Transacción confirmada en Sepolia |
 
 En el celular: [captura](screenshots/15-celular.png).
 
