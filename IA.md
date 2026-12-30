@@ -13,14 +13,16 @@ La persona autora eligió el tema, el reparto de roles, la identidad visual y el
 
 ## 2. Tiempo aproximado
 
-Trabajo del agente, medido con las fechas de los commits del 26 de diciembre de 2026. No incluye el plan previo, la revisión, las pruebas con MetaMask ni el video.
+Trabajo del agente, medido con las fechas de los commits y del registro de la sesión, del 26 al 29 de diciembre de 2026. No incluye el plan previo, los bocetos, la revisión, las pruebas con MetaMask ni el video.
 
 | Parte | Tiempo |
 | --- | --- |
-| Smart contracts | Pendiente de completar: se escribieron antes del primer commit |
+| Smart contracts y sus pruebas | unos 5 min la primera versión, más una corrección posterior (genealogía acotada) |
 | Backend, datos de ejemplo y primera ejecución | unos 20 min |
 | Servidores MCP | unos 5 min |
 | Frontend funcional y pruebas en navegador | unos 45 min |
+| Frontend, diseño final «Pulso de luz» y capturas | unos 35 min |
+| Ajustes tras probarlo con MetaMask, cabecera y logo | unos 45 min |
 
 ## 3. Errores más habituales
 
