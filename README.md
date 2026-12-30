@@ -88,9 +88,10 @@ Con `--grabar` la cadena usa el puerto 8545, el del enunciado, y la web se sirve
 ### Sepolia
 
 ```bash
-cast wallet import micelio --interactive   # una vez: guarda la clave cifrada, fuera del repositorio
+cast wallet new micelio                    # una vez: crea la cuenta y guarda la clave cifrada, fuera del repositorio
 scripts/sepolia.sh estimar                 # simula, sin firmar ni gastar
 scripts/sepolia.sh desplegar               # despliega y verifica en Sourcify
+scripts/sepolia.sh ejemplo                 # dos altas, un insumo, su envío y un cultivo derivado
 scripts/sepolia.sh abrir                   # backend y web contra Sepolia
 ```
 
