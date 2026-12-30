@@ -17,7 +17,8 @@ RPC=${SEPOLIA_RPC_URL:-$PUBLIC_RPC}
 ACCOUNT=${CUENTA:-micelio}
 OUT=shared/deployment.sepolia.json
 # Tope holgado para que ninguna transacción se quede esperando si sube el gas. Solo se paga el precio real.
-GAS=(--with-gas-price 1gwei --priority-gas-price 0.01gwei)
+# El gas lo calcula el nodo: Sepolia ya cobra más por guardar datos y la simulación local de forge se queda corta.
+GAS=(--skip-simulation --with-gas-price 0.2gwei --priority-gas-price 0.01gwei)
 
 check_chain() {
   local id

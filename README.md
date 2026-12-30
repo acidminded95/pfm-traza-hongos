@@ -95,7 +95,7 @@ scripts/sepolia.sh ejemplo                 # dos altas, un insumo, su envío y u
 scripts/sepolia.sh abrir                   # backend y web contra Sepolia
 ```
 
-El despliegue usa unos 7.5 millones de gas. `SEPOLIA_RPC_URL` permite usar un RPC propio.
+El despliegue usa unos 41 millones de gas en Sepolia, que cobra más por guardar datos, y unos 5.8 millones en Anvil. `SEPOLIA_RPC_URL` permite usar un RPC propio.
 
 ### Cuentas de la demostración
 
