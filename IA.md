@@ -13,7 +13,9 @@ La persona autora eligió el tema, el reparto de roles, la identidad visual y el
 
 ## 2. Tiempo aproximado
 
-Cifras aproximadas, estimadas por la persona autora. No son una medición.
+Cifras aproximadas, estimadas por la persona autora. No son una medición, salvo la última fila, que sale de la hora de los mensajes y los commits.
+
+La persona autora venía pensando la idea desde el 20 de diciembre de 2026. Ese tiempo no está contado.
 
 | Parte | Tiempo |
 | --- | --- |
@@ -25,7 +27,8 @@ Cifras aproximadas, estimadas por la persona autora. No son una medición.
 | Ajustes tras probar con MetaMask | alrededor de 1 h 45 min |
 | **Subtotal** | **unas 8 h** |
 | Trabajo propio de la persona autora: pruebas y revisiones | unas 4 h, aparte |
-| Despliegue en Sepolia, cierre del video y publicación | pendiente: se anota al terminar |
+| Trabajo propio de la persona autora: lectura y revisión del código | unas 2 h, aparte |
+| Despliegue en Sepolia, capturas y publicación, el 30 de diciembre | alrededor de 1 h 20 min, aparte |
 
 ## 3. Errores más habituales
 
@@ -45,7 +48,7 @@ Cifras aproximadas, estimadas por la persona autora. No son una medición.
 
 ## 4. Chats
 
-Pendiente de añadir en `docs/ia/`, después de quitar los datos personales.
+[Conversación del proyecto](docs/ia/conversacion-micelio.md), sin datos personales.
 
 ## 5. MCP que envuelve Foundry
 
