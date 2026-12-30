@@ -1,0 +1,8 @@
+{
+  "chainId": 11155111,
+  "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+  "supplyChain": "0x0be9e05852b4f40833c8566c552768b0cca3fc27",
+  "foodTraceability": "0x176146f9a00815ddad3abcb917d924ecd75e4b4a",
+  "deploymentBlock": 12445377,
+  "admin": "0x5619ded9b26a845e231a3e1482c31105bb711b14"
+}

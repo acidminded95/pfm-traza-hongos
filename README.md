@@ -21,7 +21,7 @@ Las empresas, los certificados y las lecturas de la demostración son ficticios.
 
 | Capa | Tecnología |
 | --- | --- |
-| Blockchain | Ethereum: Anvil en local, preparado para Sepolia |
+| Blockchain | Ethereum: Sepolia y Anvil en local |
 | Contratos | Solidity 0.8.24, Foundry |
 | Backend | Node.js con TypeScript nativo, `node:http`, SQLite (`node:sqlite`), ethers 6 |
 | Frontend | Next.js 16, React 19, Tailwind CSS 4, Radix UI, Leaflet |
@@ -129,8 +129,26 @@ La prueba en navegador usa una cartera simulada que habla EIP-1193 con Anvil.
 
 ## Smart contracts desplegados
 
-- **Red:** Anvil local, chain ID 31337. `scripts/dev.sh` escribe las direcciones en `shared/deployment.json`.
-- **Sepolia:** pendiente de desplegar.
+**Sepolia** (chain ID 11155111), desplegados el 30 de diciembre de 2026 en el bloque 12445377. El código fuente está verificado en Sourcify con coincidencia exacta.
+
+| Contrato | Dirección en Etherscan | Código verificado |
+| --- | --- | --- |
+| SupplyChain | [`0x0BE9e05852b4F40833C8566C552768b0CCA3fC27`](https://sepolia.etherscan.io/address/0x0BE9e05852b4F40833C8566C552768b0CCA3fC27) | [Sourcify](https://repo.sourcify.dev/11155111/0x0BE9e05852b4F40833C8566C552768b0CCA3fC27) |
+| FoodTraceability | [`0x176146f9A00815dDAd3aBCb917D924ECD75e4b4a`](https://sepolia.etherscan.io/address/0x176146f9A00815dDAd3aBCb917D924ECD75e4b4a) | [Sourcify](https://repo.sourcify.dev/11155111/0x176146f9A00815dDAd3aBCb917D924ECD75e4b4a) |
+
+Transacciones de ejemplo, todas confirmadas (`scripts/sepolia.sh ejemplo`):
+
+| Paso | Función | Transacción |
+| --- | --- | --- |
+| Un proveedor pide su rol | `requestUserRole` | [0x9483ed46…](https://sepolia.etherscan.io/tx/0x9483ed469dd35119a8f692b799e78a415ad1d16c8ca53745e5c4f9ae350e9920) |
+| El administrador lo aprueba | `changeStatusUser` | [0x9c5d6be2…](https://sepolia.etherscan.io/tx/0x9c5d6be22fbae07a2896b4956aeb85c66a80670b05d91e7796a159c99b5e2c29) |
+| Registra 100 jeringas de esporas | `createBatch` | [0xe712ba62…](https://sepolia.etherscan.io/tx/0xe712ba625ce151b94a67f153af1675b888722aca9c32b5f9218545cf990fd569) |
+| Envía 60 a la granja | `transfer` | [0x5754b1ee…](https://sepolia.etherscan.io/tx/0x5754b1ee5535e739205b2fdd28901d1c3981826c8095b43c3ba567b620163869) |
+| La granja las acepta | `acceptTransfer` | [0x3d533af9…](https://sepolia.etherscan.io/tx/0x3d533af932f8a7f790dee491a424b26b1f665b0b9d19150cf43f373cde4a0842) |
+| Gasta 40 y obtiene 20 bolsas inoculadas | `createDerivedToken` | [0xd29744f4…](https://sepolia.etherscan.io/tx/0xd29744f45347ee5a96a928d39703e513566e297ea0f2678efe9623809d824f66) |
+| Registra la inoculación | `recordEvent` | [0x0e881f10…](https://sepolia.etherscan.io/tx/0x0e881f1065f7c7ee63ba13b3a40b5aefeb3deb6de8a97c0b9a39bfbf58b79764) |
+
+**En local** se usa Anvil (chain ID 31337) y `scripts/dev.sh` escribe las direcciones en `shared/deployment.json`.
 
 | Contrato | Qué hace |
 | --- | --- |

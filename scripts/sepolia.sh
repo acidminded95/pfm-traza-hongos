@@ -57,7 +57,9 @@ case "${1:-}" in
     SUPPLY_CHAIN=$(node -p "require('./$OUT').supplyChain")
     FOOD_TRACEABILITY=$(node -p "require('./$OUT').foodTraceability")
     export CLAVE_PROVEEDOR CLAVE_GRANJA SUPPLY_CHAIN FOOD_TRACEABILITY
-    (cd sc && forge script script/Ejemplo.s.sol --rpc-url "$RPC" --account "$ACCOUNT" --broadcast --slow "${GAS[@]}")
+    # Con varias firmas, forge necesita saber cuál es la principal: quien desplegó.
+    ADMIN=$(node -p "require('./$OUT').admin")
+    (cd sc && forge script script/Ejemplo.s.sol --rpc-url "$RPC" --account "$ACCOUNT" --sender "$ADMIN" --broadcast --slow "${GAS[@]}")
     node -e "
       const r = require('./sc/broadcast/Ejemplo.s.sol/$CHAIN_ID/run-latest.json');
       for (const t of r.transactions) console.log((t.function || 'envío de ETH').split('(')[0].padEnd(20), 'https://sepolia.etherscan.io/tx/' + t.hash);
