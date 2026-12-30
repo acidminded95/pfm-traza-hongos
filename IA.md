@@ -13,16 +13,19 @@ La persona autora eligió el tema, el reparto de roles, la identidad visual y el
 
 ## 2. Tiempo aproximado
 
-Trabajo del agente, medido con las fechas de los commits y del registro de la sesión, del 26 al 29 de diciembre de 2026. No incluye el plan previo, los bocetos, la revisión, las pruebas con MetaMask ni el video.
+Cifras aproximadas, estimadas por la persona autora. No son una medición.
 
 | Parte | Tiempo |
 | --- | --- |
-| Smart contracts y sus pruebas | unos 5 min la primera versión, más una corrección posterior (genealogía acotada) |
-| Backend, datos de ejemplo y primera ejecución | unos 20 min |
-| Servidores MCP | unos 5 min |
-| Frontend funcional y pruebas en navegador | unos 45 min |
-| Frontend, diseño final «Pulso de luz» y capturas | unos 35 min |
-| Ajustes tras probarlo con MetaMask, cabecera y logo | unos 45 min |
+| Smart contracts y sus pruebas | unos 35 min |
+| Backend y datos de ejemplo | alrededor de 1 h |
+| Servidores MCP | unos 25 min |
+| Web y pruebas en navegador | unas 2 h 45 min |
+| Diseño final y capturas | alrededor de 1 h 35 min |
+| Ajustes tras probar con MetaMask | alrededor de 1 h 45 min |
+| **Subtotal** | **unas 8 h** |
+| Trabajo propio de la persona autora: pruebas y revisiones | unas 4 h, aparte |
+| Despliegue en Sepolia, cierre del video y publicación | pendiente: se anota al terminar |
 
 ## 3. Errores más habituales
 
