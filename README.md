@@ -189,7 +189,7 @@ En el celular: [captura](screenshots/15-celular.png).
 
 ## Video demostración
 
-Pendiente de publicar.
+[Ver el video en Vimeo](https://vimeo.com/1258869026)
 
 ## Innovaciones implementadas
 
